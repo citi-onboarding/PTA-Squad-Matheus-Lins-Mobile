@@ -40,3 +40,21 @@ describe("Button", () => {
     expect(screen.getByTestId("btn")).toBeDisabled();
   });
 });
+
+describe("MW-02 busy action", () => {
+  it("retains the accessible name and prevents repeat activation", async () => {
+    const onPress = jest.fn();
+    await renderWithProviders(
+      <Button label="Atualizar" onPress={onPress} loading />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: "Atualizar" }),
+    ).toBeOnTheScreen();
+    const action = screen.getByRole("button", { name: "Atualizar" });
+    expect(action).toBeBusy();
+    fireEvent.press(action);
+
+    expect(onPress).not.toHaveBeenCalled();
+  });
+});

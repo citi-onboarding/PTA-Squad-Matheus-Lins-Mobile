@@ -1,7 +1,14 @@
-import { ExampleScreen } from "@/features/example";
+import Head from "expo-router/head";
 
-// The route imports the screen through the feature's public API (R3) and
-// renders it. Nothing else belongs here.
+import { ManagerWorkspaceScreen } from "@/features/manager-workspace";
+
 export default function Index() {
-  return <ExampleScreen />;
+  return (
+    <>
+      <Head>
+        <title>DistriLux · Área da gerência</title>
+      </Head>
+      <ManagerWorkspaceScreen />
+    </>
+  );
 }
