@@ -34,7 +34,7 @@ describe("AppProviders", () => {
     await mount();
 
     await waitFor(() =>
-      expect(SystemUI.setBackgroundColorAsync).toHaveBeenCalledWith("#F5F5F5"),
+      expect(SystemUI.setBackgroundColorAsync).toHaveBeenCalledWith("#15072B"),
     );
   });
 

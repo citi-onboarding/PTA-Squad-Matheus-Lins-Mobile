@@ -16,12 +16,9 @@ jest.mock("expo-system-ui", () => ({
   setBackgroundColorAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
-jest.mock("@expo-google-fonts/barlow", () => ({
+jest.mock("expo-font", () => ({
+  ...jest.requireActual("expo-font"),
   useFonts: () => [true, null],
-  Barlow_300Light: "Barlow_300Light",
-  Barlow_400Regular: "Barlow_400Regular",
-  Barlow_500Medium: "Barlow_500Medium",
-  Barlow_600SemiBold: "Barlow_600SemiBold",
 }));
 
 // Every test starts with clean mocks.

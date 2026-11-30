@@ -1,10 +1,13 @@
 import {
-  Barlow_300Light,
-  Barlow_400Regular,
-  Barlow_500Medium,
-  Barlow_600SemiBold,
-  useFonts,
-} from "@expo-google-fonts/barlow";
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from "@expo-google-fonts/inter";
+import {
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+} from "@expo-google-fonts/manrope";
+import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { type ReactNode, useEffect } from "react";
@@ -40,26 +43,27 @@ export function AppProviders({
   children,
   initialMetrics = initialWindowMetrics,
 }: AppProvidersProps) {
-  const [fontsLoaded] = useFonts({
-    Barlow_300Light,
-    Barlow_400Regular,
-    Barlow_500Medium,
-    Barlow_600SemiBold,
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
   });
 
   useEffect(() => {
     // Paints the native window background. Without it, Android flashes white
     // between the splash screen and the first frame.
-    SystemUI.setBackgroundColorAsync(colors.background);
+    SystemUI.setBackgroundColorAsync(colors.canvas);
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded) {
+    if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [fontsLoaded, fontError]);
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <GestureHandlerRootView className="flex-1">
