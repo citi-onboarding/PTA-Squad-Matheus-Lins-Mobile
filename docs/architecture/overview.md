@@ -38,8 +38,8 @@ Outside the flow, cutting across it:
 A purely horizontal layout (`components/`, `hooks/`, `services/`) turns every
 folder into a junk drawer: at 40 screens nobody knows which of the 120
 components belong to checkout. Grouped by feature, deleting a domain is deleting
-a folder — which is exactly why `src/features/example/` can be removed without
-breaking anything.
+a folder — which is exactly why the boilerplate reference feature
+`src/features/example/` could be removed (F16) without breaking anything.
 
 ## The seven rules
 
@@ -59,7 +59,7 @@ The boundaries are not decorative — you can check them in ten seconds:
 
 ```bash
 # Write a forbidden import on purpose and run the linter:
-echo 'import { usePost } from "@/features/example/hooks/use-post";' >> src/shared/utils/strings.ts
+echo 'import { useSignInForm } from "@/features/manager-auth/hooks/use-sign-in-form";' >> src/shared/utils/strings.ts
 pnpm lint      # must fail with the R3/R4 message
 git checkout src/shared/utils/strings.ts
 ```
