@@ -163,6 +163,5 @@ F04 sequencing needs no further confirmation: every F04 branch, including
 `feat/f04-customer-record` (pull request #3), is already merged into `develop`,
 so F16 starts from it and only reuses its components.
 
-- [ ] Tech lead confirmation of web storage (`sessionStorage`). This does not
-      block the OpenSpec proposal; it blocks the start of implementation.
-      Owner: tech lead.
+- [x] Web storage (`sessionStorage`): the task owner took ownership of this
+      decision on 2026-12-01, so it needs no separate tech lead confirmation.

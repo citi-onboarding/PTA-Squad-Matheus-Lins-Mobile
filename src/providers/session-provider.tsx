@@ -1,0 +1,118 @@
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+import { HttpError, configureAuth } from "@/services/http";
+import { type AuthUser, authApi } from "@/services/session";
+import { sessionToken } from "@/services/storage";
+
+/**
+ * The manager's session as the whole app sees it (manager-auth MA-01,
+ * MA-04 to MA-08). Only `MANAGER` users get in (RN-08); the token follows
+ * backend ADR 0005: stored only after the role is known, discarded on any 401.
+ */
+
+export type SessionStatus = "checking" | "signedIn" | "signedOut" | "offline";
+
+export type SignInOutcome = "signedIn" | "refused";
+
+export type Session = {
+  status: SessionStatus;
+  user: AuthUser | null;
+  /** Rejects with the `HttpError` when the backend refuses or is unreachable. */
+  signIn: (email: string, password: string) => Promise<SignInOutcome>;
+  signOut: () => Promise<void>;
+  /** Checks the stored session again, for example after going offline. */
+  retry: () => Promise<void>;
+};
+
+const SessionContext = createContext<Session | null>(null);
+
+type State = { status: SessionStatus; user: AuthUser | null };
+
+const isManager = (user: AuthUser) => user.role === "MANAGER";
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>({
+    status: "checking",
+    user: null,
+  });
+
+  const endLocally = useCallback(async () => {
+    await sessionToken.delete();
+    setState({ status: "signedOut", user: null });
+  }, []);
+
+  // Runs as a callback of the storage read, never synchronously in an effect.
+  const verify = useCallback(
+    async (token: string | null) => {
+      if (!token) {
+        setState({ status: "signedOut", user: null });
+        return;
+      }
+      setState({ status: "checking", user: null });
+      try {
+        const user = await authApi.me();
+        if (isManager(user)) setState({ status: "signedIn", user });
+        else await endLocally();
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 401) {
+          await endLocally();
+        } else {
+          setState({ status: "offline", user: null });
+        }
+      }
+    },
+    [endLocally],
+  );
+
+  const check = useCallback(() => sessionToken.get().then(verify), [verify]);
+
+  useEffect(() => {
+    configureAuth({
+      getToken: sessionToken.get,
+      onUnauthorized: () => void endLocally(),
+    });
+    void check();
+    return () => configureAuth(null);
+  }, [check, endLocally]);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { token, user } = await authApi.login(email, password);
+    if (!isManager(user)) {
+      await authApi.logout(token).catch(() => undefined);
+      return "refused" as const;
+    }
+    await sessionToken.set(token);
+    setState({ status: "signedIn", user });
+    return "signedIn" as const;
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const token = await sessionToken.get();
+    await endLocally();
+    if (token) void authApi.logout(token).catch(() => undefined);
+  }, [endLocally]);
+
+  const value = useMemo<Session>(
+    () => ({ ...state, signIn, signOut, retry: check }),
+    [state, signIn, signOut, check],
+  );
+
+  return (
+    <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  );
+}
+
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session)
+    throw new Error("useSession must be used within SessionProvider.");
+  return session;
+}

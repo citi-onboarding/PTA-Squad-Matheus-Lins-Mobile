@@ -8,12 +8,12 @@ Next to the code it covers, in a `__tests__/` folder — never in a mirrored tre
 far away. Moving a feature must move its tests with it.
 
 ```
-src/features/example/
-├─ hooks/use-post.ts
-└─ __tests__/use-post.test.tsx
+src/features/manager-auth/
+├─ hooks/use-sign-in-form.ts
+└─ __tests__/sign-in-screen.test.tsx
 ```
 
-Name the file after the subject: `use-post.test.tsx`, `button.test.tsx`,
+Name the file after the subject: `sign-in-screen.test.tsx`, `button.test.tsx`,
 `client.test.ts`. Use `.tsx` whenever the file renders JSX.
 
 ## Always render through `@test/render`
@@ -45,11 +45,12 @@ Query by what the user perceives (`getByText`, `getByRole`) and fall back to
 `testID` only when there is nothing perceivable to grab. Mock at the boundary —
 the service or `fetch` — not the component under test.
 
-The four templates to copy from:
+The templates to copy from:
 
-- component + hook together: `src/features/example/__tests__/example-screen.test.tsx`
-- hook in isolation: `src/features/example/__tests__/use-post.test.tsx`
-- service against a mocked network: `src/features/example/__tests__/example-service.test.ts`
+- screen with its hook and the real session: `src/features/manager-auth/__tests__/sign-in-screen.test.tsx`
+- provider state through its hook: `src/providers/__tests__/session-provider.test.tsx`
+- HTTP client against a mocked network: `src/services/http/__tests__/client-auth.test.ts`
+- real route tree with `renderApp` from `@test/router`: `src/features/manager-auth/__tests__/session-navigation.test.tsx`
 - pure function: `src/shared/utils/__tests__/strings.test.ts`
 
 ## Mocking the network

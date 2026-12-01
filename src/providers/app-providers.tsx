@@ -20,6 +20,8 @@ import {
 
 import { colors } from "@/styles/tokens";
 
+import { SessionProvider } from "./session-provider";
+
 /**
  * Composition of every application-wide provider.
  *
@@ -74,7 +76,7 @@ export function AppProviders({
         <SafeAreaView className="flex-1" edges={["top", "bottom"]}>.
       */}
       <SafeAreaProvider initialMetrics={initialMetrics}>
-        {children}
+        <SessionProvider>{children}</SessionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

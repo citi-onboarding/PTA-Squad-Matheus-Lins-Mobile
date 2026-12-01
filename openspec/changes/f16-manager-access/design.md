@@ -78,9 +78,17 @@ storage.
 - AsyncStorage: forbidden by ADR 0005.
 - Memory only on web: rejected by the task decision.
 
-**Native dependency:** `expo-secure-store` is added with
-`pnpm exec expo install` and pinned exactly. It needs no config plugin and no
-permission; the Face ID option is unused. The change needs a new native build.
+**Native dependency:** `expo-secure-store` 57.0.4 is added with
+`pnpm exec expo install` and pinned exactly. The install registers its config
+plugin in `app.json`, configured as `{ "faceIDPermission": false }`:
+
+- **Android:** the plugin's default backup rules stay on. They exclude
+  SecureStore data from Auto Backup, so a restored device never receives a
+  token it cannot decrypt.
+- **iOS:** no Face ID usage text is added. The app does not use biometric
+  unlock, so it declares no permission.
+
+The change needs a new native build.
 
 ### D3. The HTTP client receives auth by injection
 
@@ -176,8 +184,14 @@ Rejected, because it is easy to leave a protected screen in the back stack.
 - Both reuse the F04 components (`Button`, `Input`, `Alert`,
   `LoadingIndicator`, `Card`) and tokens (R6).
 - The F04 `manager-workspace` feature stays untouched but leaves `index.tsx`.
-- `src/features/example` is deleted with its ESLint and documentation
-  references.
+- `src/features/example` is deleted. The guides that used it as a reference
+  (`docs/conventions/testing.md`, `CONTRIBUTING.md`, and
+  `docs/architecture/overview.md`) point at the F16 tests instead. The
+  `example/**` ESLint ignore stays, because it targets a root-level folder
+  (D15), not this feature.
+- The shared `Input` gains `value`, `onChangeText`, `secureTextEntry`,
+  `keyboardType`, `autoCapitalize`, and `autoComplete`. It was presentational
+  in F04, and sign-in needs a controlled field.
 
 ### D8. Testing approach
 

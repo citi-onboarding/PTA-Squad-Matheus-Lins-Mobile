@@ -77,8 +77,10 @@ None. No consolidated spec exists under `openspec/specs/`.
 - **Security and privacy:** the token lives only in platform secure storage on
   native and `sessionStorage` on web, never in `localStorage` or logs. No
   secret ships in the bundle (RN-14).
-- **Native build:** `expo-secure-store` is a native module. This change needs a
-  new native build; it cannot ship as a JavaScript-only update.
+- **Native build:** `expo-secure-store` is a native module, and its config
+  plugin is registered in `app.json` with `faceIDPermission: false`, so no new
+  permission is declared. This change needs a new native build; it cannot ship
+  as a JavaScript-only update.
 - **Accessibility:** form fields, buttons, and tabs carry roles and labels;
   error messages are announced; screens respect safe areas.
 - **Platform:** web sign-in needs the Expo Web origin allowed by backend CORS,

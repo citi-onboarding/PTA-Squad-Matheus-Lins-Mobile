@@ -46,8 +46,9 @@ Signed-in content SHALL offer four tabs: Início, Risco, Avisos, and Sair.
 Início SHALL be selected after sign-in. Risco SHALL show "Clientes em risco"
 with "Os clientes em risco aparecerão aqui em breve.", and Avisos SHALL show
 "Avisos" with "Os avisos aparecerão aqui em breve." Sair SHALL sign the manager
-out as defined by the `manager-auth` capability. Each tab SHALL expose a tab
-role, an accessible name, and its selected state.
+out as defined by the `manager-auth` capability. Each tab SHALL expose an
+accessible name and its selected state, with the tab role on Android and web
+and the button role on iOS, where the platform tab role is unreliable.
 
 #### Scenario: Início after sign-in
 
