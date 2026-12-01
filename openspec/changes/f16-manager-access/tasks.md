@@ -2,7 +2,7 @@
 
 - [x] 1.1 Write the task in `docs/tasks/f16-manager-access/task.md` with the resolved decisions.
 - [x] 1.2 Write proposal, `manager-auth` and `manager-home` specs, and design; run `pnpm spec:validate`.
-- [ ] 1.3 Record the tech lead's confirmation of web storage and F04 sequencing in the task.
+- [ ] 1.3 Record the tech lead's confirmation of web storage in the task. F04 is already merged into `develop`.
 - [ ] 1.4 Prepare the local backend: database, `pnpm sync:erp`, seed with `SEED_DEFAULT_PASSWORD`, API on port 3001; Android emulator with `adb` on the PATH.
 - [ ] 1.5 Confirm readiness with the reviewer and obtain explicit approval before starting Red.
 

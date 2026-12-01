@@ -148,8 +148,9 @@ result.
   [ADR 0001](../../adr/0001-midnight-radiance.md).
 - F04 change `openspec/changes/manager-workspace/` and its components in
   `src/shared/components`.
-- Depends on: design system and redesigned customer record (F04), manager app
-  base (Sprint 1), backend authentication (F01, Sprint 1).
+- Depends on: design system and redesigned customer record (F04, merged into
+  `develop` through pull request #3), manager app base (Sprint 1), backend
+  authentication (F01, Sprint 1).
 - Unblocks: Sprint 3 manager indicators and at-risk customers.
 
 ## Pending decisions
@@ -158,7 +159,10 @@ Decisions on web storage, refused-role sign-out, offline start, F04
 sequencing, offline sign-out, error texts, OpenSpec names, and product copy are
 resolved and recorded in Rules and contract.
 
-- [ ] Tech lead confirmation of web storage (`sessionStorage`) and F04
-      sequencing (start now; wait for `feat/f04-customer-record` only if the
-      home screen needs it). This does not block the OpenSpec proposal; it
-      blocks the start of implementation. Owner: tech lead.
+F04 sequencing needs no further confirmation: every F04 branch, including
+`feat/f04-customer-record` (pull request #3), is already merged into `develop`,
+so F16 starts from it and only reuses its components.
+
+- [ ] Tech lead confirmation of web storage (`sessionStorage`). This does not
+      block the OpenSpec proposal; it blocks the start of implementation.
+      Owner: tech lead.

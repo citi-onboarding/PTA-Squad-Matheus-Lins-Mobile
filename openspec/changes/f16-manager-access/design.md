@@ -13,8 +13,10 @@ decisions. Current state that shapes the approach:
   `{ token, user }`, `GET /auth/me` returns the user, `POST /auth/logout`
   returns 204; errors are Problem Details with a `detail` string. Routes sit at
   the API root.
-- F04 already ships `Button`, `Input`, `Alert`, `LoadingIndicator`, and `Card`
-  in `src/shared/components`, styled from `src/styles/tokens.json`.
+- F04 is fully merged into `develop`, including the customer record (pull
+  request #3), so this change depends on no open branch. It already ships
+  `Button`, `Input`, `Alert`, `LoadingIndicator`, and `Card` in
+  `src/shared/components`, styled from `src/styles/tokens.json`.
 - `app.json` sets `web.output` to `static`, so web pages are rendered at build
   time without browser globals.
 
@@ -228,8 +230,8 @@ each test fakes only the external boundaries: `fetch` and the native store.
 
 ## Open Questions
 
-None. The tech lead's confirmation of web storage and F04 sequencing is tracked
-in the task and does not change this design.
+None. The tech lead's confirmation of web storage is tracked in the task and
+does not change this design.
 
 ## Requirement traceability
 
