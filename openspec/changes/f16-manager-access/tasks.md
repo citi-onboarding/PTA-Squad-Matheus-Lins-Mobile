@@ -63,13 +63,26 @@ Refactor evidence (2026-12-01), approved after the Green handoff; behavior uncha
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify` (typecheck, lint, tests, tooling, strict OpenSpec, skills), and `pnpm test:coverage`.
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify` (typecheck, lint, tests, tooling, strict OpenSpec, skills), and `pnpm test:coverage`.
+
+  Consolidation run (2026-12-01): `pnpm verify` exited 0 (typecheck, lint, 15 suites and 106 tests, 21 tooling tests, strict OpenSpec 2 passed, skills); `pnpm test:coverage` exited 0 at 95.91% statements and 90.24% branches; `pnpm format:check` warns only on the untracked `.vscode/settings.json`. Earlier runs while the emulator, Docker, and Metro were up timed out the cold first route test of each file, so `ROUTE_TEST_TIMEOUT_MS` went from 20 s to 60 s; no assertion changed.
+
 - [x] 5.2 Run `pnpm build` and `pnpm run doctor`, because routes and dependencies changed.
 
   `pnpm build` exported Android, iOS, and web, including 12 static web routes rendered without `sessionStorage`. `pnpm run doctor`: 20/21; the failing check lists the same six SDK patch mismatches as the F04 baseline, and `expo-secure-store` matches the SDK.
 
 - [ ] 5.3 Verify by hand on the Android emulator with the manager, a seller, wrong credentials, airplane mode, tabs, and Sair, on two screen sizes; check web rendering at two widths.
-- [ ] 5.4 Write `docs/changes/f16-manager-access.md` from the template, with the ADR evaluation and evidence.
+
+  Manual evidence (2026-12-01), by the task owner, on the `distrilux_pixel6` AVD (Pixel 6, Android 15) in Expo Go, against the local backend (`main` b19a9f3) with seeded users. Screenshots, cropped to the app area: `docs/changes/assets/f16/`.
+  - Airplane mode on sign-in: "Sem conexão. Verifique sua internet e tente novamente." (`01-sign-in-offline.png`).
+  - Wrong password for the manager: "E-mail ou senha incorretos" (`02-sign-in-wrong-credentials.png`).
+  - Seller `patricia.lins@distrilux.test`: "O acesso ao app é só para a gerência" (`03-seller-refused.png`).
+  - Manager `fernanda.cavalcanti@distrilux.test`: "Olá, Fernanda", "Esta semana", the five empty cards, Início selected (`04-manager-home.png`).
+  - Risco and Avisos open their empty screens with the tab selected (`05-risk-tab.png`, `06-alerts-tab.png`).
+  - Sair returned to sign-in; system back then left the app for the Android home screen instead of reopening protected content (MA-08).
+  - Still open: a second Android screen size and web rendering at two widths.
+
+- [x] 5.4 Write `docs/changes/f16-manager-access.md` from the template, with the ADR evaluation and evidence.
 - [ ] 5.5 Review the branch against the repository rules and open the pull request to `develop`, declaring the new native build.
 - [ ] 5.6 Obtain one approval and green CI.
 - [ ] 5.7 After merge: sync the specs, mark the change summary as shipped, update the change and ADR indexes, and archive only after explicit confirmation immediately before moving the change.

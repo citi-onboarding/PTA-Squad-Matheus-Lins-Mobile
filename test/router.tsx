@@ -33,7 +33,11 @@ export async function renderAppSignedIn(fetchMock: jest.Mock) {
   return app;
 }
 
-/** Loading every route on the first render is slow on a cold Jest worker. */
-export const ROUTE_TEST_TIMEOUT_MS = 20_000;
+/**
+ * Loading every route on the first render is slow on a cold Jest worker: about
+ * 8 s alone, and past 20 s when the whole suite runs in parallel on a busy
+ * machine. Later tests in the same file take well under a second.
+ */
+export const ROUTE_TEST_TIMEOUT_MS = 60_000;
 
 export * from "expo-router/testing-library";
