@@ -80,9 +80,33 @@ Refactor evidence (2026-12-01), approved after the Green handoff; behavior uncha
   - Manager `fernanda.cavalcanti@distrilux.test`: "Olá, Fernanda", "Esta semana", the five empty cards, Início selected (`04-manager-home.png`).
   - Risco and Avisos open their empty screens with the tab selected (`05-risk-tab.png`, `06-alerts-tab.png`).
   - Sair returned to sign-in; system back then left the app for the Android home screen instead of reopening protected content (MA-08).
-  - Still open: a second Android screen size and web rendering at two widths.
+  - Still open: a second Android screen size. Web at two widths is recorded in §6.3.
 
 - [x] 5.4 Write `docs/changes/f16-manager-access.md` from the template, with the ADR evaluation and evidence.
-- [ ] 5.5 Review the branch against the repository rules and open the pull request to `develop`, declaring the new native build.
+- [x] 5.5 Review the branch against the repository rules and open the pull request to `develop`, declaring the new native build.
 - [ ] 5.6 Obtain one approval and green CI.
 - [ ] 5.7 After merge: sync the specs, mark the change summary as shipped, update the change and ADR indexes, and archive only after explicit confirmation immediately before moving the change.
+
+## 6. Web defects found in the manual check
+
+The web check (Chrome, iPhone 16 width, local backend with `CORS_ORIGINS` allowing `http://localhost:8081`) passed every acceptance criterion but showed two F16 defects. A third, the F04 `Alert` icon passing `accessible={false}` to an SVG, is left to F04.
+
+- [x] 6.1 Red: write failing tests for both defects and obtain approval before Green.
+- [x] 6.2 Green: keep the empty-panel spacing off the safe-area view, and stop passing navigation state to the tab icons.
+
+  Green evidence (2026-12-01): `EmptyPanel` moves `gap-2 px-4 py-4` to an inner `View`; each tab icon receives only `color` and `size`. `pnpm test -- src/features/manager-home`: 13 passed. `pnpm verify` exited 0 with 15 suites and 109 tests.
+
+- [x] 6.3 Refactor if needed, rerun the gates, and take the web screenshots at two widths.
+
+  Refactor evidence (2026-12-01): the four tab icons share a named `tabIcon(Icon)` helper in `src/app/(app)/_layout.tsx`, so a new tab cannot pass `focused` again. `pnpm verify` exited 0 with 15 suites and 109 tests.
+
+  Web evidence (2026-12-01), by the task owner in Chrome against the local backend; screenshots cropped to the app area in `docs/changes/assets/f16/`:
+  - Mobile width (iPhone 16, 393 × 852), taken before the §6 fix: wrong credentials (`07`), seller refused (`08`), manager home (`09`). The red "non-boolean attribute" toast in `07` comes from the F04 `Alert` icon; the one in `09` comes from the tab icons and is the defect fixed in §6.
+  - Desktop width (1366 px), taken after the fix: wrong credentials (`10`), seller refused (`11`), manager home (`12`), Risco (`13`), and Avisos (`14`). Risco and Avisos keep their side margin, and no warning toast shows.
+  - Sign-in on web needed `CORS_ORIGINS` to include `http://localhost:8081` in the local backend `.env`; this is unrelated to `sessionStorage`.
+  - Not captured: Risco and Avisos at mobile width after the fix.
+
+Red evidence (2026-12-01):
+
+- `pnpm test -- src/features/manager-home/__tests__/home-screen.test.tsx -t "spacing off the safe-area"`: RiskScreen and AlertsScreen failed on the assertion, receiving the string `"flex-1 gap-2 bg-canvas px-4 py-4"` on `RNCSafeAreaView`. On web its inline `padding: 0px` overrides those classes, so the title touches the screen edge.
+- `pnpm test -- src/features/manager-home/__tests__/home-navigation.test.tsx -t "navigation state"`: failed on the assertion; an `RNSVG` element received `focused: true`. On web this becomes an invalid DOM attribute and the "non-boolean attribute" warning.

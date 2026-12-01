@@ -1,6 +1,7 @@
 import { MANAGER, meResponse } from "@test/mocks/auth";
 import { mockFetch } from "@test/mocks/http";
 import { renderWithProviders, screen } from "@test/render";
+import { hostNodes } from "@test/tree";
 
 import { SessionProvider } from "@/providers";
 import { sessionToken } from "@/services/storage";
@@ -24,6 +25,9 @@ const CARD_TITLES = [
 ];
 
 const EMPTY_TEXT = "Os dados aparecerão aqui em breve.";
+
+/** A Tailwind padding utility, for example `px-4` or `p-2`. */
+const PADDING = /(^|\s)p[xytrbl]?-\d/;
 
 async function renderHomeAs(name: string) {
   await sessionToken.set("token-1");
@@ -90,5 +94,28 @@ describe("empty tabs (MH-03)", () => {
     expect(
       screen.getByText("Os avisos aparecerão aqui em breve."),
     ).toBeOnTheScreen();
+  });
+
+  // On web the safe-area view sets an inline `padding`, which overrides any
+  // padding class placed on it: the spacing must live on an inner element.
+  it.each([
+    ["RiskScreen", RiskScreen],
+    ["AlertsScreen", AlertsScreen],
+  ])("%s keeps its spacing off the safe-area view", async (_, Screen) => {
+    await renderWithProviders(<Screen />);
+
+    const nodes = hostNodes();
+    const safeAreas = nodes.filter((node) => node.type === "RNCSafeAreaView");
+    expect(safeAreas.length).toBeGreaterThan(0);
+    for (const safeArea of safeAreas) {
+      expect(String(safeArea.props.className ?? "")).not.toMatch(PADDING);
+    }
+    expect(
+      nodes.some(
+        (node) =>
+          node.type !== "RNCSafeAreaView" &&
+          PADDING.test(String(node.props.className ?? "")),
+      ),
+    ).toBe(true);
   });
 });

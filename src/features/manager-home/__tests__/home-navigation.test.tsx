@@ -5,6 +5,7 @@ import {
   renderAppSignedIn,
   screen,
 } from "@test/router";
+import { hostNodes } from "@test/tree";
 import { Platform } from "react-native";
 
 /**
@@ -28,6 +29,18 @@ describe("tabs (MH-03)", () => {
       expect(tab(name)).toBeOnTheScreen();
     }
     expect(tab("Início")).toBeSelected();
+  });
+
+  // On web an SVG renders as a DOM element, and an unknown boolean prop such as
+  // `focused` becomes an invalid attribute ("non-boolean attribute" warning).
+  it("passes no navigation state to the tab icons", async () => {
+    await renderAppSignedIn(fetchMock);
+
+    const svgs = hostNodes().filter((node) => node.type.startsWith("RNSVG"));
+    expect(svgs.length).toBeGreaterThan(0);
+    for (const svg of svgs) {
+      expect(svg.props).not.toHaveProperty("focused");
+    }
   });
 
   it("exposes the platform role: button on iOS, tab on Android and web", async () => {

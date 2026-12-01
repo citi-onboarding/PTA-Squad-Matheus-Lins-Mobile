@@ -104,8 +104,12 @@ Sprint 3 fills the indicators with data.
   without it. The Android emulator uses `http://10.0.2.2:3001`.
 - **Platforms:**
   - Web stores the session per tab.
-  - Web sign-in needs the Expo Web origin allowed by backend CORS, which is out
-    of scope.
+  - Web sign-in needs the Expo Web origin (`http://localhost:8081` in
+    development) in the backend `CORS_ORIGINS`. This is a browser rule,
+    unrelated to `sessionStorage`; native apps are not subject to it. Locally it
+    is a backend `.env` value, so no backend code changes.
+  - When CORS blocks the request, the browser reports a network failure, so the
+    web app shows "Sem conexão…" even though the internet works.
   - iOS was not verified (Windows).
 - **Compatibility:** the removal of `src/features/example` and of the demo API
   fallback is breaking only for code that depended on them. The F04
@@ -118,7 +122,9 @@ Sprint 3 fills the indicators with data.
 ## Validations executed
 
 Run on 2026-12-01 on branch `feat/f16-manager-login`, after Refactor and after
-raising the route-test timeout described in Implementation notes:
+raising the route-test timeout described in Implementation notes. The web-fix
+cycle that followed (tasks.md §6) reran `pnpm verify`: exit 0 with 15 suites and
+109 tests.
 
 - **`pnpm format:check`:** all tracked files formatted. The only warning is the
   untracked local `.vscode/settings.json`.
@@ -150,6 +156,27 @@ raising the route-test timeout described in Implementation notes:
   - Risco and Avisos open their empty screens
     ([05](assets/f16/05-risk-tab.png), [06](assets/f16/06-alerts-tab.png)).
   - Sair returns to sign-in, and system back leaves the app.
+- **Manual check on web:** run by the task owner in Chrome against the same
+  backend, with `CORS_ORIGINS` allowing `http://localhost:8081`.
+  - **Mobile width** (iPhone 16, 393 × 852), taken before the web fix:
+    - wrong credentials ([07](assets/f16/07-web-mobile-wrong-credentials.png));
+    - seller refused ([08](assets/f16/08-web-mobile-seller-refused.png));
+    - manager home ([09](assets/f16/09-web-mobile-manager-home.png)).
+    - The red toast in 07 comes from the F04 `Alert` icon; the one in 09 is the
+      tab-icon defect fixed afterwards.
+  - **Desktop width** (1366 px), taken after the fix:
+    - wrong credentials
+      ([10](assets/f16/10-web-desktop-wrong-credentials.png));
+    - seller refused ([11](assets/f16/11-web-desktop-seller-refused.png));
+    - manager home ([12](assets/f16/12-web-desktop-manager-home.png));
+    - Risco ([13](assets/f16/13-web-desktop-risk-tab.png)) and Avisos
+      ([14](assets/f16/14-web-desktop-alerts-tab.png)).
+    - No warning toast shows, and Risco and Avisos keep their side margin.
+  - **Defects found and fixed** with a Red, Green, and Refactor cycle
+    (tasks.md §6):
+    - Risco and Avisos lost their side margin on web, because the safe-area
+      view's inline padding overrode the classes.
+    - The tab icons received `focused`, an invalid DOM attribute.
 
 ## Related artifacts
 
@@ -193,10 +220,18 @@ raising the route-test timeout described in Implementation notes:
 
 ## Implementation notes
 
-- **Pending manual checks, a point of attention for review.** Task 5.3 asks for
-  two checks that were not run:
+- **Pending manual checks, a point of attention for review.** These checks
+  were not run:
   - a second Android screen size, because only the Pixel 6 profile was tested;
-  - web rendering at two widths.
+  - Risco and Avisos at web mobile width after the web fix, which was seen only
+    at desktop width.
+- **F04 `Alert` icon on web.** It passes `accessible={false}` to an SVG, which
+  shows a development-only "non-boolean attribute" warning when a sign-in
+  error appears. It is left to F04.
+- **Sprint 3 risk.** The client ends the session on any 401 for a request that
+  carried the stored token. Once several authenticated requests exist, a stale
+  request answered after a new sign-in could delete the new token. MA-07 should
+  be clarified before Sprint 3.
 - **F04 demonstration feature without a route.**
   `src/features/manager-workspace/` is no longer routed. It holds fixture data,
   has no `__tests__`, and shows 0% coverage. Whether to remove it is left to the
