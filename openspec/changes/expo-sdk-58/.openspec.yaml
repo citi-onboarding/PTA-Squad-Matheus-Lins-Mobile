@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-03
+# Dependency upgrade: no observable requirement changes (see proposal).
+skip_specs: true

@@ -126,20 +126,26 @@ but the SDD flow had not been rolled out. Reserving the slot cost nothing and
 kept the first spec from being written in some random corner; adopting the
 tooling before there was anything to specify would have been empty ceremony.
 
-## D14 — Jest held on 29, pnpm on 10
+## D14 — Jest follows jest-expo (30), pnpm held on 10
 
-Neither is an oversight, and both look like one to a version bump.
+Neither version is a free choice, and both look like one to a version bump.
 
-`jest-expo@57` depends internally on the Jest 29 line — `@jest/globals`,
-`babel-jest`, `jest-snapshot` and `jest-environment-jsdom` are all `^29.2.1`.
-Installing `jest@30` mixes two majors of the same test runner in one tree, which
-fails in ways that look like flaky tests rather than a version conflict.
+Jest follows the line that `jest-expo` uses internally. `jest-expo@58` depends
+on the Jest 30 line — `@jest/globals`, `babel-jest`, `jest-snapshot` and
+`jest-environment-jsdom` are all `^30.0.0` — so the project runs `jest@30`.
+Mixing two majors of the same test runner in one tree fails in ways that look
+like flaky tests rather than a version conflict. Jest 30 also matches `.mjs`
+test files, so `jest.config.js` ignores `tests/tooling/`, which runs with
+`node --test` (D20).
+
+History: Jest stayed on 29 through SDK 57, because `jest-expo@57` was on the
+Jest 29 line. The SDK 58 upgrade (`expo-sdk-58`) met the trigger.
 
 `packageManager` pins `pnpm@10.24.0`. pnpm 11 is a major and CI resolves the
 version from this field (D6), so bumping it changes every machine at once.
 
-**Trigger:** `jest-expo` moves its internal deps to the Jest 30 line; for pnpm,
-a deliberate upgrade window, not a drive-by.
+**Trigger:** for Jest, every `jest-expo` major; for pnpm, a deliberate upgrade
+window, not a drive-by.
 
 ## D15 — Ignore patterns for `example` are anchored
 
