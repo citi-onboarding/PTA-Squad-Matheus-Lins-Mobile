@@ -10,10 +10,14 @@ module.exports = {
 
   setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
 
+  // Jest 30 also matches `.mjs` test files. The repository tooling tests in
+  // tests/tooling/ run with `node --test` (`pnpm test:tooling`), not Jest.
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/tests/tooling/"],
+
   // These aliases must agree with tsconfig.json. Order matters:
   // "@/assets/*" is more specific and has to be evaluated before "@/*".
   moduleNameMapper: {
-    // Jest 29 uses the CommonJS build of the real Lucide components.
+    // Jest uses the CommonJS build of the real Lucide components.
     "^lucide-react-native$":
       "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",
     "^@/assets/(.*)$": "<rootDir>/assets/$1",
