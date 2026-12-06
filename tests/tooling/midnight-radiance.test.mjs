@@ -52,9 +52,12 @@ test("MW-01 exposes the complete typography, radius, spacing, and motion roles",
       .split(/\n\w[\w-]*:/)[0];
     const roles = [...lines.matchAll(/^  ([\w-]+):/gm)].map(([, role]) => role);
     assert.ok(roles.length > 0, referenceGroup);
+    // Every approved role is present; Midnight Radiance 2 adds roles under new
+    // names (MW-07), so the token group may hold more keys than DESIGN.md.
+    const present = Object.keys(actual[tokenGroup] ?? {});
     assert.deepEqual(
-      Object.keys(actual[tokenGroup] ?? {}).sort(),
-      roles.sort(),
+      roles.filter((role) => !present.includes(role)),
+      [],
       referenceGroup,
     );
   }
