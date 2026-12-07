@@ -116,5 +116,6 @@ Red evidence (2026-12-01):
 - [x] 7.1 Merge `develop` after the Expo SDK 58 upgrade and move `expo-secure-store` to the SDK 58 version with `pnpm exec expo install`, pinned exactly (58.0.3). `test/router.tsx` awaits the now-typed `renderRouter` promise directly.
 - [x] 7.2 Assert in full the scenarios that were only partly asserted, in `session-navigation.test.tsx`: MA-04 "Seller is refused" (the home view does not open), MA-07 "Session ends during use" (sign-in opens), and MH-03 "Início after sign-in" (Início is selected). These scenarios describe behavior that already existed, so there is no Red run; each test was checked against a deliberate regression instead (no 401 handler, or every role accepted), and failed.
 - [x] 7.3 Remove the stale `src/features/example` references from `AGENTS.md` and `SETUP.md`.
-- [ ] 7.4 Check the screens at 360 px and 430 px wide with no clipping or horizontal scroll.
-- [ ] 7.5 Verify by hand on a physical iPhone through Expo Go, the reference platform since 2026-12-02: manager, seller, wrong credentials, airplane mode, tabs, and Sair.
+- [x] 7.4 Fix the web HTML root for SDK 58: `src/app/+html.tsx` now renders the head and body nodes from `useServerDocumentContext()`. Without them the page shipped no script and stayed on "Carregando…" (a `develop` regression from `expo-sdk-58`). Red: `pnpm test -- test/__tests__/root-document.test.tsx` failed 3/3 on the assertions; Green: 3/3 passed.
+- [ ] 7.5 Check the screens at 360 px and 430 px wide with no clipping or horizontal scroll.
+- [ ] 7.6 Verify by hand on a physical iPhone through Expo Go, the reference platform since 2026-12-02: manager, seller, wrong credentials, airplane mode, tabs, and Sair.
