@@ -28,7 +28,7 @@ export function Card({
       <Pressable
         accessibilityRole="button"
         onPress={onActivate}
-        className="min-h-12 rounded-card border border-control-border bg-surface p-4 active:bg-surface-interactive"
+        className="min-h-12 rounded-card-compact border border-hairline bg-glass-top p-4 active:bg-surface-interactive"
       >
         {children}
       </Pressable>
@@ -36,7 +36,7 @@ export function Card({
   }
 
   return (
-    <View className="min-w-0 gap-4 rounded-card border border-divider bg-surface p-4">
+    <View className="min-w-0 gap-4 rounded-card-compact border border-hairline bg-glass-top p-4">
       {children}
     </View>
   );

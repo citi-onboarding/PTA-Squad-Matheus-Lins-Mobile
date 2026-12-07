@@ -1,7 +1,13 @@
 import {
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from "@expo-google-fonts/bricolage-grotesque";
+import {
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
 import {
   Manrope_600SemiBold,
@@ -9,6 +15,7 @@ import {
 } from "@expo-google-fonts/manrope";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { type ReactNode, useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -49,8 +56,12 @@ export function AppProviders({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
     Manrope_600SemiBold,
     Manrope_700Bold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
   });
 
   useEffect(() => {
@@ -76,6 +87,8 @@ export function AppProviders({
         <SafeAreaView className="flex-1" edges={["top", "bottom"]}>.
       */}
       <SafeAreaProvider initialMetrics={initialMetrics}>
+        {/* Light content on the dark canvas (MA-11). */}
+        <StatusBar style="light" />
         <SessionProvider>{children}</SessionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

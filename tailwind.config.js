@@ -21,6 +21,11 @@ module.exports = {
         semibold: ["Inter_600SemiBold"],
         heading: ["Manrope_600SemiBold"],
         title: ["Manrope_700Bold"],
+        // Midnight Radiance 2 (design D5): titles and numbers.
+        display: ["BricolageGrotesque_800ExtraBold"],
+        "display-bold": ["BricolageGrotesque_700Bold"],
+        numeric: ["Inter_800ExtraBold"],
+        bold: ["Inter_700Bold"],
       },
       spacing: tokens.spacing,
       borderRadius: tokens.radius,

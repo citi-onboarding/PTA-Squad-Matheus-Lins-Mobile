@@ -1,6 +1,8 @@
-import { colors } from "@/styles/tokens";
-
 import { ActivityIndicator, Pressable, Text } from "react-native";
+import Animated from "react-native-reanimated";
+
+import { usePressScale } from "@/shared/motion";
+import { colors } from "@/styles/tokens";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 
@@ -14,10 +16,11 @@ export type ButtonProps = {
 };
 
 // Colors come from the tokens through utility classes (R6) — no hex here.
+// Midnight Radiance 2: a pill with a press scale (DESIGN.md § Buttons).
 const container: Record<ButtonVariant, string> = {
   primary: "bg-primary active:bg-primary-pressed",
   secondary:
-    "border border-control-border bg-surface-interactive active:bg-surface",
+    "border border-hairline bg-glass-top active:bg-surface-interactive",
   ghost: "bg-transparent",
 };
 
@@ -36,29 +39,34 @@ export function Button({
   testID,
 }: ButtonProps) {
   const isInactive = disabled || loading;
+  const press = usePressScale();
 
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={text}
-      accessibilityState={{ disabled: isInactive, busy: loading }}
-      disabled={isInactive}
-      onPress={isInactive ? undefined : onPress}
-      className={`min-h-12 flex-row items-center justify-center rounded-control px-5 py-3 ${
-        container[variant]
-      } ${isInactive ? "opacity-50" : ""}`}
-    >
-      {loading ? (
-        <ActivityIndicator
-          color={variant === "primary" ? colors["on-primary"] : colors.text}
-          testID={testID ? `${testID}-loading` : undefined}
-        />
-      ) : (
-        <Text className={`font-medium text-base ${label[variant]}`}>
-          {text}
-        </Text>
-      )}
-    </Pressable>
+    <Animated.View style={press.style}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={text}
+        accessibilityState={{ disabled: isInactive, busy: loading }}
+        disabled={isInactive}
+        onPress={isInactive ? undefined : onPress}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        className={`min-h-12 flex-row items-center justify-center rounded-button px-5 py-3 ${
+          container[variant]
+        } ${isInactive ? "opacity-50" : ""}`}
+      >
+        {loading ? (
+          <ActivityIndicator
+            color={variant === "primary" ? colors["on-primary"] : colors.text}
+            testID={testID ? `${testID}-loading` : undefined}
+          />
+        ) : (
+          <Text className={`font-bold text-base ${label[variant]}`}>
+            {text}
+          </Text>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }

@@ -10,7 +10,7 @@ import {
 
 import { HttpError, configureAuth } from "@/services/http";
 import { type AuthUser, authApi } from "@/services/session";
-import { sessionToken } from "@/services/storage";
+import { indicatorSnapshot, sessionToken } from "@/services/storage";
 
 /**
  * The manager's session as the whole app sees it (manager-auth MA-01,
@@ -44,8 +44,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user: null,
   });
 
+  // The single end of a session: Sair and every 401 (MA-07, MH-08).
   const endLocally = useCallback(async () => {
-    await sessionToken.delete();
+    await Promise.all([sessionToken.delete(), indicatorSnapshot.delete()]);
     setState({ status: "signedOut", user: null });
   }, []);
 

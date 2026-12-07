@@ -1,43 +1,195 @@
-import { ScrollView, Text, View } from "react-native";
+import { router } from "expo-router";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useSession } from "@/providers";
-import { Card } from "@/shared/components";
+import type { IndicatorSnapshot } from "@/services/storage";
+import {
+  Alert,
+  Button,
+  CardTitle,
+  GlassCard,
+  HeroCard,
+  KpiValue,
+  ScreenHeader,
+  TABULAR,
+} from "@/shared/components";
+import {
+  formatBRL,
+  formatDateTime,
+  formatSignedBRL,
+  formatSignedPercent,
+  formatTime,
+} from "@/shared/utils";
+import { colors } from "@/styles/tokens";
 
 import { HOME_COPY } from "../copy";
+import type { FetchProblem } from "../hooks/fetch-problem";
+import { useWeeklyIndicators } from "../hooks/use-weekly-indicators";
 
 /**
- * The manager's home (US-016): the structure of the weekly indicators. Until
- * Sprint 3 brings data, each card states that it is empty and never shows a
- * number (MH-02).
+ * The manager's home (US-016): the numbers of the week read from the portal
+ * (MH-02), refresh (MH-06), and the last numbers without a connection
+ * (MH-07). The screen only renders; `useWeeklyIndicators` fetches.
  */
 export function HomeScreen() {
   const { user } = useSession();
   const firstName = user?.name.trim().split(/\s+/)[0] ?? "";
+  const { numbers, phase, problem, refresh } = useWeeklyIndicators();
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
-      <ScrollView contentContainerClassName="gap-5 px-4 py-4">
-        <View className="gap-1">
-          <Text
-            accessibilityRole="header"
-            className="font-title text-3xl tracking-tight text-text"
-          >
-            Olá, {firstName}
-          </Text>
-          <Text className="font-heading text-lg text-text-secondary">
-            {HOME_COPY.period}
-          </Text>
-        </View>
-        {HOME_COPY.cards.map((title) => (
-          <Card key={title}>
-            <Text className="font-heading text-lg text-text">{title}</Text>
-            <Text className="font-sans text-text-secondary">
-              {HOME_COPY.emptyCard}
-            </Text>
-          </Card>
-        ))}
+      <ScrollView
+        contentContainerClassName="gap-4 px-4 py-4"
+        refreshControl={
+          <RefreshControl
+            refreshing={phase === "refreshing"}
+            onRefresh={refresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      >
+        <ScreenHeader
+          title={HOME_COPY.greeting(firstName)}
+          subtitle={HOME_COPY.period}
+          meta={
+            numbers
+              ? HOME_COPY.fetchedAt(formatTime(numbers.fetchedAt))
+              : undefined
+          }
+          action={
+            <Button
+              label={HOME_COPY.refresh}
+              variant="secondary"
+              onPress={() => void refresh()}
+              loading={phase === "refreshing"}
+            />
+          }
+        />
+        <Status phase={phase} hasNumbers={numbers !== null} />
+        {problem && (
+          <ProblemBanner
+            problem={problem}
+            numbers={numbers}
+            onRetry={() => void refresh()}
+          />
+        )}
+        <Indicators numbers={numbers} />
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function Status({
+  phase,
+  hasNumbers,
+}: {
+  phase: "loading" | "refreshing" | "idle";
+  hasNumbers: boolean;
+}) {
+  if (phase === "refreshing")
+    return <StatusText>{HOME_COPY.refreshing}</StatusText>;
+  if (phase === "loading" && !hasNumbers)
+    return <StatusText>{HOME_COPY.loading}</StatusText>;
+  return null;
+}
+
+function StatusText({ children }: { children: string }) {
+  return (
+    <Text
+      accessibilityLiveRegion="polite"
+      className="font-sans text-sm text-text-secondary"
+    >
+      {children}
+    </Text>
+  );
+}
+
+function ProblemBanner({
+  problem,
+  numbers,
+  onRetry,
+}: {
+  problem: FetchProblem;
+  numbers: IndicatorSnapshot | null;
+  onRetry: () => void;
+}) {
+  if (numbers) {
+    const fetchedAt = formatDateTime(numbers.fetchedAt);
+    return (
+      <Alert tone="warning" announce>
+        {HOME_COPY.problem[problem](fetchedAt)}
+      </Alert>
+    );
+  }
+  return (
+    <View className="gap-3">
+      <Alert tone={problem === "offline" ? "warning" : "error"} announce>
+        {problem === "offline"
+          ? HOME_COPY.problem.offlineNoData
+          : HOME_COPY.problem.failedNoData}
+      </Alert>
+      <Button label={HOME_COPY.retry} onPress={onRetry} />
+    </View>
+  );
+}
+
+function Indicators({ numbers }: { numbers: IndicatorSnapshot | null }) {
+  const { cards } = HOME_COPY;
+  return (
+    <>
+      <HeroCard index={0}>
+        <CardTitle>{cards.revenue}</CardTitle>
+        {numbers && (
+          <>
+            <KpiValue>{formatBRL(numbers.revenue.totalCents)}</KpiValue>
+            <Text
+              style={TABULAR}
+              className="font-sans text-sm text-text-secondary"
+            >
+              {HOME_COPY.comparison(
+                formatSignedBRL(numbers.revenue.variationCents),
+                numbers.revenue.variationPercent === null
+                  ? null
+                  : formatSignedPercent(numbers.revenue.variationPercent),
+              )}
+            </Text>
+          </>
+        )}
+      </HeroCard>
+      <GlassCard index={1}>
+        <CardTitle>{cards.overdue}</CardTitle>
+        {numbers && <KpiValue>{String(numbers.overdueCount)}</KpiValue>}
+      </GlassCard>
+      <GlassCard
+        index={2}
+        hint={HOME_COPY.openRisk}
+        onActivate={() => router.navigate("/risk")}
+      >
+        <CardTitle>{cards.risk}</CardTitle>
+        {numbers && (
+          <>
+            <KpiValue>
+              {String(numbers.risk.high + numbers.risk.medium)}
+            </KpiValue>
+            <Text
+              style={TABULAR}
+              className="font-sans text-sm text-text-secondary"
+            >
+              {HOME_COPY.riskSplit(numbers.risk.high, numbers.risk.medium)}
+            </Text>
+          </>
+        )}
+      </GlassCard>
+      {[cards.bySeller, cards.alerts].map((title, offset) => (
+        <GlassCard key={title} index={3 + offset}>
+          <CardTitle>{title}</CardTitle>
+          <Text className="font-sans text-text-secondary">
+            {HOME_COPY.emptyCard}
+          </Text>
+        </GlassCard>
+      ))}
+    </>
   );
 }

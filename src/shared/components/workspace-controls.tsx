@@ -46,7 +46,7 @@ export function Input({
   return (
     <View className="gap-2">
       <Text className="font-medium text-text">{label}</Text>
-      <View className="flex-row items-center gap-3 rounded-control border border-control-border bg-canvas-secondary px-3 focus-within:border-focus">
+      <View className="flex-row items-center gap-3 rounded-control-v2 border border-control-border bg-surface px-3 focus-within:border-focus">
         {leadingIcon && (
           <Search size={16} color={colors["text-accent"]} accessible={false} />
         )}
@@ -88,22 +88,30 @@ const feedbackStyles = {
 type BannerTone = "error" | "warning" | "neutral";
 type ToastTone = "error" | "success";
 
+/**
+ * A banner (Midnight Radiance 2, `banner` radius). Errors are announced as
+ * alerts; `announce` does the same for another tone, such as the offline
+ * warning of the manager home (MH-09).
+ */
 export function Alert({
   children,
   tone = "error",
+  announce = tone === "error",
 }: {
   children: string;
   tone?: BannerTone;
+  announce?: boolean;
 }) {
   const Icon = tone === "neutral" ? Info : CircleAlert;
   const style = feedbackStyles[tone];
   return (
     <View
-      className={`flex-row items-center gap-2 rounded-control border p-3 ${style.surface}`}
+      className={`flex-row items-center gap-2 rounded-banner border p-3 ${style.surface}`}
     >
       <Icon size={16} color={colors[tone]} accessible={false} />
       <Text
-        accessibilityRole={tone === "error" ? "alert" : undefined}
+        accessibilityRole={announce ? "alert" : undefined}
+        accessibilityLiveRegion={announce ? "polite" : undefined}
         className={`shrink font-sans ${style.text}`}
       >
         {children}
