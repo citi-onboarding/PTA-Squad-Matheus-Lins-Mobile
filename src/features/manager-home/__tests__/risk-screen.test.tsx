@@ -1,0 +1,212 @@
+import { networkFailure, pending, problemResponse } from "@test/mocks/auth";
+import { jsonResponse, mockFetch } from "@test/mocks/http";
+import {
+  CHURN_RISKS_PATH,
+  type ApiAnswers,
+  churnRisk,
+  churnRisks,
+  deferred,
+  requestsTo,
+  serveApi,
+} from "@test/mocks/indicators";
+import { act, fireEvent, renderWithProviders, screen } from "@test/render";
+import { hostNodes } from "@test/tree";
+
+import { AlertsScreen, RiskScreen } from "..";
+
+/**
+ * manager-home MH-05 and MH-06 on Risco: the customers at high and medium
+ * churn risk read from the portal API (US-016, RN-14). Nothing of the list is
+ * stored on the device.
+ */
+
+const fetchMock = mockFetch();
+
+/** A Tailwind padding utility, for example `px-4` or `p-2`. */
+const PADDING = /(^|\s)p[xytrbl]?-\d/;
+
+async function renderRisk(answers: ApiAnswers = {}) {
+  serveApi(fetchMock, answers);
+  await renderWithProviders(<RiskScreen />);
+}
+
+describe("at-risk list (MH-05)", () => {
+  it("shows the title and, for each customer, name, seller, band, and reason", async () => {
+    await renderRisk({
+      [CHURN_RISKS_PATH]: jsonResponse({
+        items: [
+          churnRisk(),
+          churnRisk({
+            customerCode: "C-300",
+            customerName: "Elétrica Olinda",
+            seller: { code: "V03", name: "Rafael Souza" },
+            band: "MEDIUM",
+            mainReason: "Queda de 40% no faturamento",
+          }),
+        ],
+      }),
+    });
+
+    expect(screen.getByText("Clientes em risco")).toBeOnTheScreen();
+    expect(await screen.findByText("Construtora Boa Vista")).toBeOnTheScreen();
+    expect(screen.getByText("Vendedor: Patrícia Lins")).toBeOnTheScreen();
+    expect(screen.getByText("Risco alto")).toBeOnTheScreen();
+    expect(screen.getByText("Sem compras há 90 dias")).toBeOnTheScreen();
+    expect(screen.getByText("Elétrica Olinda")).toBeOnTheScreen();
+    expect(screen.getByText("Vendedor: Rafael Souza")).toBeOnTheScreen();
+    expect(screen.getByText("Risco médio")).toBeOnTheScreen();
+    expect(screen.getByText("Queda de 40% no faturamento")).toBeOnTheScreen();
+  });
+
+  it("keeps the API order", async () => {
+    await renderRisk({ [CHURN_RISKS_PATH]: jsonResponse(churnRisks(2, 2)) });
+
+    await screen.findByText("Cliente alto 1");
+    const names = screen
+      .getAllByText(/^Cliente (alto|médio) \d$/)
+      .map((node) => node.props.children);
+    expect(names).toEqual([
+      "Cliente alto 1",
+      "Cliente alto 2",
+      "Cliente médio 1",
+      "Cliente médio 2",
+    ]);
+  });
+
+  it("shows the seller code when the seller has no name", async () => {
+    await renderRisk({
+      [CHURN_RISKS_PATH]: jsonResponse({
+        items: [churnRisk({ seller: { code: "V02", name: null } })],
+      }),
+    });
+
+    expect(await screen.findByText("Vendedor: V02")).toBeOnTheScreen();
+  });
+
+  it("says nobody is at risk instead of an empty list", async () => {
+    await renderRisk({ [CHURN_RISKS_PATH]: jsonResponse(churnRisks(0, 0)) });
+
+    expect(
+      await screen.findByText("Nenhum cliente em risco alto ou médio."),
+    ).toBeOnTheScreen();
+  });
+
+  it("says it is fetching while the list loads", async () => {
+    await renderRisk({ [CHURN_RISKS_PATH]: () => pending() });
+
+    expect(
+      await screen.findByText("Buscando os clientes em risco…"),
+    ).toBeOnTheScreen();
+  });
+
+  it("asks to try again, listing nobody, when offline", async () => {
+    await renderRisk({ [CHURN_RISKS_PATH]: networkFailure() });
+
+    expect(
+      await screen.findByText(
+        "Sem conexão. A lista aparece quando a conexão voltar.",
+      ),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/^Vendedor:/)).not.toBeOnTheScreen();
+  });
+
+  it("asks to try again when the list fails", async () => {
+    await renderRisk({ [CHURN_RISKS_PATH]: problemResponse(500) });
+
+    expect(
+      await screen.findByText(
+        "Não foi possível carregar os clientes em risco.",
+      ),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("shows the list after trying again with the connection back", async () => {
+    await renderRisk({ [CHURN_RISKS_PATH]: networkFailure() });
+    await screen.findByRole("button", { name: "Tentar novamente" });
+    serveApi(fetchMock);
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Tentar novamente" }),
+    );
+
+    expect(await screen.findByText("Cliente alto 1")).toBeOnTheScreen();
+  });
+});
+
+describe("refresh the list (MH-06)", () => {
+  it("fetches the list again with Atualizar and shows the new list", async () => {
+    await renderRisk();
+    await screen.findByText("Cliente alto 1");
+    serveApi(fetchMock, { [CHURN_RISKS_PATH]: jsonResponse(churnRisks(0, 1)) });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Atualizar" }));
+
+    expect(await screen.findByText("Cliente médio 1")).toBeOnTheScreen();
+    expect(screen.queryByText("Cliente alto 1")).not.toBeOnTheScreen();
+    expect(requestsTo(fetchMock, CHURN_RISKS_PATH)).toBe(2);
+  });
+
+  it("fetches again when the manager pulls to refresh", async () => {
+    await renderRisk();
+    await screen.findByText("Cliente alto 1");
+
+    const refreshControl = hostNodes().find(
+      (node) => typeof node.props.onRefresh === "function",
+    );
+    expect(refreshControl).toBeDefined();
+    await act(async () => {
+      await (refreshControl?.props.onRefresh as () => unknown)();
+    });
+
+    expect(requestsTo(fetchMock, CHURN_RISKS_PATH)).toBe(2);
+  });
+
+  it("says it is fetching from the portal while refreshing", async () => {
+    await renderRisk();
+    await screen.findByText("Cliente alto 1");
+    const answer = deferred();
+    serveApi(fetchMock, { [CHURN_RISKS_PATH]: () => answer.promise });
+
+    void fireEvent.press(screen.getByRole("button", { name: "Atualizar" }));
+
+    expect(
+      await screen.findByText("Buscando no servidor do portal…"),
+    ).toBeOnTheScreen();
+    await act(async () => {
+      answer.release(jsonResponse(churnRisks(3, 9)));
+    });
+  });
+});
+
+// On web the safe-area view sets an inline `padding`, which overrides any
+// padding class placed on it: the spacing must live on an inner element.
+describe("web spacing", () => {
+  it.each([
+    ["RiskScreen", RiskScreen],
+    ["AlertsScreen", AlertsScreen],
+  ])("%s keeps its spacing off the safe-area view", async (_, Screen) => {
+    serveApi(fetchMock);
+    await renderWithProviders(<Screen />);
+    await screen.findAllByText(/./);
+
+    const nodes = hostNodes();
+    const safeAreas = nodes.filter((node) => node.type === "RNCSafeAreaView");
+    expect(safeAreas.length).toBeGreaterThan(0);
+    for (const safeArea of safeAreas) {
+      expect(String(safeArea.props.className ?? "")).not.toMatch(PADDING);
+    }
+    expect(
+      nodes.some(
+        (node) =>
+          node.type !== "RNCSafeAreaView" &&
+          PADDING.test(String(node.props.className ?? "")),
+      ),
+    ).toBe(true);
+  });
+});

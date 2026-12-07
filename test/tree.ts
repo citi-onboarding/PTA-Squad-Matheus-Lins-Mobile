@@ -27,3 +27,21 @@ export function hostNodes(): HostNode[] {
   visit(screen.toJSON());
   return found;
 }
+
+/** The text of every rendered `Text`, in order, to compare two renders. */
+export function visibleTexts(): string[] {
+  const textOf = (node: HostNode | string): string =>
+    typeof node === "string"
+      ? node
+      : (node.children ?? []).map(textOf).join("");
+  return hostNodes()
+    .filter((node) => node.type === "Text")
+    .map(textOf);
+}
+
+/** `Text` elements that refuse to follow the system font size. */
+export function textsWithoutFontScaling(): HostNode[] {
+  return hostNodes().filter(
+    (node) => node.type === "Text" && node.props.allowFontScaling === false,
+  );
+}

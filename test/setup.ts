@@ -6,6 +6,7 @@
  * for reasons unrelated to what it is testing.
  */
 
+import { setReducedMotion } from "./mocks/reduced-motion";
 import { secureStoreItems } from "./mocks/secure-store";
 
 jest.mock("expo-splash-screen", () => ({
@@ -29,6 +30,34 @@ jest.mock(
   () => jest.requireActual("./mocks/secure-store").secureStoreModule,
 );
 
+// The device's reduced-motion setting (Midnight Radiance 2, MH-09, MA-11).
+// `__esModule` keeps `import Animated from "react-native-reanimated"` working:
+// a spread drops the non-enumerable flag.
+jest.mock("react-native-reanimated", () => ({
+  __esModule: true,
+  ...jest.requireActual("react-native-reanimated"),
+  useReducedMotion: () =>
+    jest.requireActual("./mocks/reduced-motion").isReducedMotion(),
+}));
+
+// The React Native preset renders the native pull-to-refresh without its
+// props; this one keeps them, so a test can pull to refresh (MH-06).
+jest.mock(
+  "react-native/Libraries/Components/RefreshControl/RefreshControl",
+  () => {
+    const { createElement } =
+      jest.requireActual<typeof import("react")>("react");
+    const requireNativeComponent = jest.requireActual<{
+      default: (name: string) => React.ComponentType<object>;
+    }>("react-native/Libraries/ReactNative/requireNativeComponent").default;
+    const RCTRefreshControl = requireNativeComponent("RCTRefreshControl");
+    return {
+      __esModule: true,
+      default: (props: object) => createElement(RCTRefreshControl, props),
+    };
+  },
+);
+
 // Suites never depend on a local `.env`: every request goes to this base URL.
 process.env.EXPO_PUBLIC_API_URL = "https://api.test";
 
@@ -36,4 +65,5 @@ process.env.EXPO_PUBLIC_API_URL = "https://api.test";
 afterEach(() => {
   jest.clearAllMocks();
   secureStoreItems.clear();
+  setReducedMotion(false);
 });

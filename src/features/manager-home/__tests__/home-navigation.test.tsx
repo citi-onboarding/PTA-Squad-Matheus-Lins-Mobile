@@ -1,4 +1,16 @@
+import {
+  MANAGER,
+  loginResponse,
+  networkFailure,
+  problemResponse,
+} from "@test/mocks/auth";
 import { mockFetch } from "@test/mocks/http";
+import {
+  CHURN_RISKS_PATH,
+  OVERDUE_CUSTOMERS_PATH,
+  WEEKLY_REVENUE_PATH,
+  serveApi,
+} from "@test/mocks/indicators";
 import {
   ROUTE_TEST_TIMEOUT_MS,
   fireEvent,
@@ -8,14 +20,19 @@ import {
 import { hostNodes } from "@test/tree";
 import { Platform } from "react-native";
 
+import { indicatorSnapshot } from "@/services/storage";
+
 /**
- * manager-home MH-03 through the real route tree: the Início, Risco, Avisos,
- * and Sair tabs of a signed-in manager.
+ * manager-home MH-03 and MH-08 through the real route tree: the Início,
+ * Risco, Avisos, and Sair tabs of a signed-in manager, the at-risk card, and
+ * the stored numbers ending with the session.
  */
 
 jest.setTimeout(ROUTE_TEST_TIMEOUT_MS);
 
 const fetchMock = mockFetch();
+
+beforeEach(() => serveApi(fetchMock));
 
 const TABS = ["Início", "Risco", "Avisos", "Sair"];
 
@@ -54,15 +71,26 @@ describe("tabs (MH-03)", () => {
     }
   });
 
-  it("opens Risco with its empty text", async () => {
+  it("opens Risco with the at-risk list", async () => {
     await renderAppSignedIn(fetchMock);
 
     await fireEvent.press(tab("Risco"));
 
-    expect(
-      await screen.findByText("Os clientes em risco aparecerão aqui em breve."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Cliente alto 1")).toBeOnTheScreen();
     expect(tab("Risco")).toBeSelected();
+  });
+
+  it("opens Risco from the at-risk card on Início", async () => {
+    const app = await renderAppSignedIn(fetchMock);
+    const card = await screen.findByRole("button", {
+      name: /^Clientes em risco/,
+    });
+
+    await fireEvent.press(card);
+
+    expect(await screen.findByText("Cliente alto 1")).toBeOnTheScreen();
+    expect(tab("Risco")).toBeSelected();
+    expect(app.getPathname()).toBe("/risk");
   });
 
   it("opens Avisos with its empty text", async () => {
@@ -74,5 +102,56 @@ describe("tabs (MH-03)", () => {
       await screen.findByText("Os avisos aparecerão aqui em breve."),
     ).toBeOnTheScreen();
     expect(tab("Avisos")).toBeSelected();
+  });
+});
+
+describe("stored numbers end with the session (MH-08)", () => {
+  const OFFLINE_NO_DATA =
+    "Sem conexão. Verifique sua internet e tente novamente.";
+
+  it("deletes the numbers when the manager selects Sair", async () => {
+    await renderAppSignedIn(fetchMock);
+    await screen.findByText("R$ 12.345,67");
+    await expect(indicatorSnapshot.get()).resolves.not.toBeNull();
+
+    await fireEvent.press(tab("Sair"));
+
+    expect(
+      await screen.findByRole("button", { name: "Entrar" }),
+    ).toBeOnTheScreen();
+    await expect(indicatorSnapshot.get()).resolves.toBeNull();
+  });
+
+  it("deletes the numbers and opens sign-in when a read gets 401", async () => {
+    await renderAppSignedIn(fetchMock);
+    await screen.findByText("R$ 12.345,67");
+    serveApi(fetchMock, { [WEEKLY_REVENUE_PATH]: problemResponse(401) });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Atualizar" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Entrar" }),
+    ).toBeOnTheScreen();
+    await expect(indicatorSnapshot.get()).resolves.toBeNull();
+  });
+
+  it("shows no previous numbers on the next sign-in without a connection", async () => {
+    await renderAppSignedIn(fetchMock);
+    await screen.findByText("R$ 12.345,67");
+    await fireEvent.press(tab("Sair"));
+    await screen.findByRole("button", { name: "Entrar" });
+    serveApi(fetchMock, {
+      "/auth/login": () => loginResponse(MANAGER),
+      [WEEKLY_REVENUE_PATH]: networkFailure(),
+      [OVERDUE_CUSTOMERS_PATH]: networkFailure(),
+      [CHURN_RISKS_PATH]: networkFailure(),
+    });
+
+    await fireEvent.changeText(screen.getByLabelText("E-mail"), MANAGER.email);
+    await fireEvent.changeText(screen.getByLabelText("Senha"), "secret");
+    await fireEvent.press(screen.getByRole("button", { name: "Entrar" }));
+
+    expect(await screen.findByText(OFFLINE_NO_DATA)).toBeOnTheScreen();
+    expect(screen.queryAllByText(/R\$|%/)).toHaveLength(0);
   });
 });
