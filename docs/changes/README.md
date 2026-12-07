@@ -28,8 +28,9 @@ to date as the change evolves.
 
 ## Index
 
-| Change ID | Title | Status | Related ADRs |
-| --------- | ----- | ------ | ------------ |
+| Change ID                                                   | Title                                                   | Status      | Related ADRs |
+| ----------------------------------------------------------- | ------------------------------------------------------- | ----------- | ------------ |
+| [midnight-radiance-2-tokens](midnight-radiance-2-tokens.md) | Offer the Midnight Radiance 2 roles in the token source | in-progress | —            |
 
 <!--
 Add one row per change doc.
