@@ -21,9 +21,10 @@ Skip it for routine implementation details, formatting choices, or a local and r
 
 ## Index
 
-| Number                            | Title                                                     | Status   | Superseded by |
-| --------------------------------- | --------------------------------------------------------- | -------- | ------------- |
-| [0001](0001-midnight-radiance.md) | Adopt Midnight Radiance across the portal and manager app | Accepted | —             |
+| Number                                   | Title                                                                 | Status   | Superseded by |
+| ---------------------------------------- | --------------------------------------------------------------------- | -------- | ------------- |
+| [0002](0002-bricolage-grotesque-font.md) | Load Bricolage Grotesque in the manager app through Expo Google Fonts | Proposed | —             |
+| [0001](0001-midnight-radiance.md)        | Adopt Midnight Radiance across the portal and manager app             | Accepted | —             |
 
 <!--
 Add one row per ADR, newest first.
