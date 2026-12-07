@@ -11,13 +11,11 @@ import { MANAGER, meResponse } from "./mocks/auth";
  * already mounts the app providers, so the app is exercised exactly as it
  * boots. Only external boundaries are faked (`fetch`, native modules).
  *
- * Testing Library 14 renders asynchronously and `renderRouter` returns that
- * pending render with the router helpers attached to it, so the render is
- * awaited here and the current pathname is exposed directly.
+ * `renderRouter` renders asynchronously, so the render is awaited here and
+ * the current pathname is exposed directly.
  */
 export async function renderApp(initialUrl = "/") {
-  const view = renderRouter("./src/app", { initialUrl });
-  await view;
+  const view = await renderRouter("./src/app", { initialUrl });
   return { getPathname: () => view.getPathname() };
 }
 

@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Expo SDK 57 mobile application (React Native 0.86, React 19, expo-router,
+  Expo SDK 58 mobile application (React Native 0.88, React 19, expo-router,
   NativeWind 4 on Tailwind 3, TypeScript strict) tested with Jest (jest-expo)
   and React Native Testing Library. pnpm 10 with a hoisted node_modules; Node 24.
   Targets Android, iOS, and web; Android and web are verifiable locally.
