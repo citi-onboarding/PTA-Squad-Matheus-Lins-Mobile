@@ -38,7 +38,8 @@
           "backgroundColor": "#F5F5F5"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      ["expo-secure-store", { "faceIDPermission": false }]
     ],
     "experiments": {
       "typedRoutes": true,

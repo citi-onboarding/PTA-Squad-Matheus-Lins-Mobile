@@ -17,6 +17,10 @@ module.exports = {
   // These aliases must agree with tsconfig.json. Order matters:
   // "@/assets/*" is more specific and has to be evaluated before "@/*".
   moduleNameMapper: {
+    // Route tests load the real root layout, which imports the NativeWind
+    // stylesheet. Jest cannot parse CSS, so it resolves to an empty module.
+    // Kept first: "@/styles/global.css" would otherwise match "@/*".
+    "\\.css$": "<rootDir>/test/mocks/style.ts",
     // Jest uses the CommonJS build of the real Lucide components.
     "^lucide-react-native$":
       "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js",

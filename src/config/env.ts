@@ -16,11 +16,7 @@ export type Env = {
   isProduction: boolean;
 };
 
-/**
- * Use this when a variable is genuinely required. The boilerplate does not use
- * it by default so the app can boot with no `.env` at all — swap the fallbacks
- * below for `required()` as soon as the project has a real API.
- */
+/** Reads a variable that the app cannot run without. */
 export function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(
@@ -34,8 +30,8 @@ const environment = (process.env.EXPO_PUBLIC_ENV ??
   "development") as Environment;
 
 export const env: Env = {
-  apiBaseUrl:
-    process.env.EXPO_PUBLIC_API_URL ?? "https://jsonplaceholder.typicode.com",
+  // The DistriLux backend API (RN-14). The app talks to nothing else.
+  apiBaseUrl: required("EXPO_PUBLIC_API_URL", process.env.EXPO_PUBLIC_API_URL),
   environment,
   isProduction: environment === "production",
 };

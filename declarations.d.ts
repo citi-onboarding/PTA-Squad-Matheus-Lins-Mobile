@@ -23,3 +23,11 @@ declare module "*.css" {
   const content: string;
   export default content;
 }
+
+// Only the web HTML root test renders to a string (test/__tests__). The project
+// has no `@types/react-dom`, so this declares just the function it uses.
+declare module "react-dom/server" {
+  import type { ReactElement } from "react";
+
+  export function renderToStaticMarkup(element: ReactElement): string;
+}
