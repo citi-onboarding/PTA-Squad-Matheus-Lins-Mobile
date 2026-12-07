@@ -88,7 +88,7 @@ Sprint 3 fills the indicators with data.
 
 ## Impact
 
-- **Native build:** required. `expo-secure-store` 57.0.4 is a native module, and
+- **Native build:** required. `expo-secure-store` 58.0.3 (Expo SDK 58) is a native module, and
   its config plugin is registered in `app.json` with `faceIDPermission: false`.
   This change cannot ship as a JavaScript-only update. The plugin's Android
   backup rules keep SecureStore data out of Auto Backup.
@@ -236,12 +236,13 @@ cycle that followed (tasks.md §6) reran `pnpm verify`: exit 0 with 15 suites an
   `src/features/manager-workspace/` is no longer routed. It holds fixture data,
   has no `__tests__`, and shows 0% coverage. Whether to remove it is left to the
   F04 change.
-- **Stale references and configuration, for separate changes:**
-  - `AGENTS.md` and `SETUP.md` still mention `src/features/example`.
-  - CI still sets `EXPO_PUBLIC_API_URL` to the old demo URL. This is harmless
-    because tests use their own value.
-- **Testing Library 14 is asynchronous.** `render`, `fireEvent`, `act`, and
-  `renderRouter` must be awaited. Route tests use `renderApp` and
+- **Stale references.** `AGENTS.md` and `SETUP.md` no longer describe
+  `src/features/example` as present (review follow-up, 2026-12-07).
+- **CI configuration, for a separate change:** CI still sets `EXPO_PUBLIC_API_URL` to the old demo URL. This is harmless
+  because tests use their own value.
+- **Testing Library is asynchronous.** `render`, `fireEvent`, `act`, and
+  `renderRouter` must be awaited. Under Expo SDK 58, `renderRouter` returns a
+  typed `Promise`, so `renderApp` awaits it directly. Route tests use `renderApp` and
   `renderAppSignedIn` from `test/router.tsx`.
 - **Route-test timeout.** The first route test of each file loads every route
   cold: about 8 s alone, and more than 20 s with the whole suite in parallel on
@@ -251,3 +252,16 @@ cycle that followed (tasks.md §6) reran `pnpm verify`: exit 0 with 15 suites an
   - Full runs without that load pass consistently.
 - **Seed password.** The backend seed sets every initial user's password from
   `SEED_DEFAULT_PASSWORD`; it is never committed.
+- **Review follow-up (2026-12-07).**
+  - The branch merged `develop` after the Expo SDK 58 upgrade (`expo-sdk-58`);
+    `expo-secure-store` moved to 58.0.3 with `pnpm exec expo install`, pinned
+    exactly.
+  - Route tests now assert in full three scenarios that were only partly
+    asserted: MA-04 "Seller is refused" (the home view does not open), MA-07
+    "Session ends during use" (sign-in opens), and MH-03 "Início after
+    sign-in" (Início is selected). Each was checked against a deliberate
+    regression: removing the 401 handler or accepting every role makes the
+    matching test fail.
+  - iPhone is the reference platform for the manager app (squad decision,
+    2026-12-02); acceptance on a physical iPhone through Expo Go is recorded in
+    `tasks.md` §7.

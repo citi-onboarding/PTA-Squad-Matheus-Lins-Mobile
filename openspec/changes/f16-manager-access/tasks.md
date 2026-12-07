@@ -41,7 +41,7 @@ Red evidence (2026-12-01):
 
 Green evidence (2026-12-01):
 
-- `expo-secure-store` 57.0.4 installed with `pnpm exec expo install`, then pinned exactly. The install registered its config plugin; it is configured with `faceIDPermission: false` (design D2).
+- `expo-secure-store` 57.0.4 (58.0.3 after the SDK 58 merge, §7) installed with `pnpm exec expo install`, then pinned exactly. The install registered its config plugin; it is configured with `faceIDPermission: false` (design D2).
 - MH-03 was updated before Green, with approval, to name the iOS button role; a role test was added for it.
 - Test-harness fixes found while turning Red into Green, with no assertion weakened: Testing Library 14 `fireEvent` and `renderRouter` are asynchronous and are now awaited; route tests read the pathname from `renderApp` and get a 20 s timeout for the cold route load; CSS imports resolve to an empty module in Jest; the busy-button test releases its pending response inside `act`.
 - `pnpm test`: 15 suites and 106 tests passed, with no console warnings. `pnpm typecheck` and `pnpm lint` passed. `pnpm spec:validate`: 2 passed.
@@ -110,3 +110,11 @@ Red evidence (2026-12-01):
 
 - `pnpm test -- src/features/manager-home/__tests__/home-screen.test.tsx -t "spacing off the safe-area"`: RiskScreen and AlertsScreen failed on the assertion, receiving the string `"flex-1 gap-2 bg-canvas px-4 py-4"` on `RNCSafeAreaView`. On web its inline `padding: 0px` overrides those classes, so the title touches the screen edge.
 - `pnpm test -- src/features/manager-home/__tests__/home-navigation.test.tsx -t "navigation state"`: failed on the assertion; an `RNSVG` element received `focused: true`. On web this becomes an invalid DOM attribute and the "non-boolean attribute" warning.
+
+## 7. Review follow-up
+
+- [x] 7.1 Merge `develop` after the Expo SDK 58 upgrade and move `expo-secure-store` to the SDK 58 version with `pnpm exec expo install`, pinned exactly (58.0.3). `test/router.tsx` awaits the now-typed `renderRouter` promise directly.
+- [x] 7.2 Assert in full the scenarios that were only partly asserted, in `session-navigation.test.tsx`: MA-04 "Seller is refused" (the home view does not open), MA-07 "Session ends during use" (sign-in opens), and MH-03 "Início after sign-in" (Início is selected). These scenarios describe behavior that already existed, so there is no Red run; each test was checked against a deliberate regression instead (no 401 handler, or every role accepted), and failed.
+- [x] 7.3 Remove the stale `src/features/example` references from `AGENTS.md` and `SETUP.md`.
+- [ ] 7.4 Check the screens at 360 px and 430 px wide with no clipping or horizontal scroll.
+- [ ] 7.5 Verify by hand on a physical iPhone through Expo Go, the reference platform since 2026-12-02: manager, seller, wrong credentials, airplane mode, tabs, and Sair.

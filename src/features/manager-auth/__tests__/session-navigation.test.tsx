@@ -1,5 +1,6 @@
 import {
   MANAGER,
+  SELLER,
   callsTo,
   loginResponse,
   meResponse,
@@ -19,11 +20,13 @@ import {
 } from "@test/router";
 import { router } from "expo-router";
 
+import { httpClient } from "@/services/http";
 import { sessionToken } from "@/services/storage";
 
 /**
- * manager-auth MA-05, MA-06, MA-08 and manager-home MH-04 through the real
- * route tree: what opens on start, after sign-in, and after sign-out.
+ * manager-auth MA-04 to MA-08 and manager-home MH-03, MH-04 through the real
+ * route tree: what opens on start, after sign-in, after a refusal, when the
+ * session ends during use, and after sign-out.
  */
 
 jest.setTimeout(ROUTE_TEST_TIMEOUT_MS);
@@ -31,6 +34,12 @@ jest.setTimeout(ROUTE_TEST_TIMEOUT_MS);
 const fetchMock = mockFetch();
 
 const signInButton = () => screen.findByRole("button", { name: "Entrar" });
+
+async function signInAs(email: string) {
+  await fireEvent.changeText(screen.getByLabelText("E-mail"), email);
+  await fireEvent.changeText(screen.getByLabelText("Senha"), "secret");
+  await fireEvent.press(screen.getByRole("button", { name: "Entrar" }));
+}
 
 describe("app start (MA-05, MA-06, MH-04)", () => {
   it("opens sign-in without a stored token", async () => {
@@ -93,18 +102,49 @@ describe("app start (MA-05, MA-06, MH-04)", () => {
   });
 });
 
-describe("sign-in and sign-out (MA-01, MA-08)", () => {
-  it("opens the home view after the manager signs in", async () => {
+describe("sign-in and sign-out (MA-01, MA-04, MA-07, MA-08, MH-03)", () => {
+  it("opens the home view on Início after the manager signs in", async () => {
     const app = await renderApp("/");
     await signInButton();
     fetchMock.mockResolvedValueOnce(loginResponse(MANAGER, "token-1"));
 
-    await fireEvent.changeText(screen.getByLabelText("E-mail"), MANAGER.email);
-    await fireEvent.changeText(screen.getByLabelText("Senha"), "secret");
-    await fireEvent.press(screen.getByRole("button", { name: "Entrar" }));
+    await signInAs(MANAGER.email);
 
     expect(await screen.findByText("Olá, Fernanda")).toBeOnTheScreen();
     expect(app.getPathname()).toBe("/");
+    expect(screen.getByLabelText(/^Início/)).toBeSelected();
+  });
+
+  it("keeps a refused seller on sign-in without opening the home view", async () => {
+    const app = await renderApp("/");
+    await signInButton();
+    fetchMock
+      .mockResolvedValueOnce(loginResponse(SELLER, "token-7"))
+      .mockResolvedValueOnce(jsonResponse(null, { status: 204 }));
+
+    await signInAs(SELLER.email);
+
+    expect(
+      await screen.findByText("O acesso ao app é só para a gerência"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Esta semana")).toBeNull();
+    expect(screen.queryByLabelText(/^Início/)).toBeNull();
+    expect(app.getPathname()).toBe("/sign-in");
+    await expect(sessionToken.get()).resolves.toBeNull();
+  });
+
+  it("opens sign-in when an authenticated request is answered with 401 during use", async () => {
+    const app = await renderAppSignedIn(fetchMock);
+    fetchMock.mockResolvedValueOnce(problemResponse(401));
+
+    await act(async () => {
+      await httpClient.get("/auth/me").catch(() => undefined);
+    });
+
+    expect(await signInButton()).toBeOnTheScreen();
+    expect(screen.queryByText("Esta semana")).toBeNull();
+    expect(app.getPathname()).toBe("/sign-in");
+    await expect(sessionToken.get()).resolves.toBeNull();
   });
 
   it("returns to sign-in on Sair and cannot go back", async () => {
