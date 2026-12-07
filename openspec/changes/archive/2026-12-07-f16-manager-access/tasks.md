@@ -3,7 +3,7 @@
 - [x] 1.1 Write the task in `docs/tasks/f16-manager-access/task.md` with the resolved decisions.
 - [x] 1.2 Write proposal, `manager-auth` and `manager-home` specs, and design; run `pnpm spec:validate`.
 - [x] 1.3 Record the decision owner for web storage in the task (the task owner took it on 2026-12-01). F04 is already merged into `develop`.
-- [ ] 1.4 Prepare the local backend: database, `pnpm sync:erp`, seed with `SEED_DEFAULT_PASSWORD`, API on port 3001; Android emulator with `adb` on the PATH.
+- [x] 1.4 Prepare the local backend: database, `pnpm sync:erp`, seed with `SEED_DEFAULT_PASSWORD`, API on port 3001; Android emulator with `adb` on the PATH.
 - [x] 1.5 Confirm readiness with the reviewer and obtain explicit approval before starting Red (approved on 2026-12-01; 1.4 is needed only for the manual check in 5.3).
 
 ## 2. Red
@@ -71,7 +71,7 @@ Refactor evidence (2026-12-01), approved after the Green handoff; behavior uncha
 
   `pnpm build` exported Android, iOS, and web, including 12 static web routes rendered without `sessionStorage`. `pnpm run doctor`: 20/21; the failing check lists the same six SDK patch mismatches as the F04 baseline, and `expo-secure-store` matches the SDK.
 
-- [ ] 5.3 Verify by hand on the Android emulator with the manager, a seller, wrong credentials, airplane mode, tabs, and Sair, on two screen sizes; check web rendering at two widths.
+- [x] 5.3 Verify by hand on the Android emulator with the manager, a seller, wrong credentials, airplane mode, tabs, and Sair, on two screen sizes; check web rendering at two widths.
 
   Manual evidence (2026-12-01), by the task owner, on the `distrilux_pixel6` AVD (Pixel 6, Android 15) in Expo Go, against the local backend (`main` b19a9f3) with seeded users. Screenshots, cropped to the app area: `docs/changes/assets/f16/`.
   - Airplane mode on sign-in: "Sem conexão. Verifique sua internet e tente novamente." (`01-sign-in-offline.png`).
@@ -80,12 +80,12 @@ Refactor evidence (2026-12-01), approved after the Green handoff; behavior uncha
   - Manager `fernanda.cavalcanti@distrilux.test`: "Olá, Fernanda", "Esta semana", the five empty cards, Início selected (`04-manager-home.png`).
   - Risco and Avisos open their empty screens with the tab selected (`05-risk-tab.png`, `06-alerts-tab.png`).
   - Sair returned to sign-in; system back then left the app for the Android home screen instead of reopening protected content (MA-08).
-  - Still open: a second Android screen size. Web at two widths is recorded in §6.3.
+  - A second Android screen size was not checked here; it moves to `f16-manager-indicators`, which reworks every screen. Web at two widths is recorded in §6.3.
 
 - [x] 5.4 Write `docs/changes/f16-manager-access.md` from the template, with the ADR evaluation and evidence.
 - [x] 5.5 Review the branch against the repository rules and open the pull request to `develop`, declaring the new native build.
-- [ ] 5.6 Obtain one approval and green CI.
-- [ ] 5.7 After merge: sync the specs, mark the change summary as shipped, update the change and ADR indexes, and archive only after explicit confirmation immediately before moving the change.
+- [x] 5.6 Obtain one approval and green CI (pull request #4, merged into `develop` on 2026-12-07).
+- [x] 5.7 After merge: sync the specs, mark the change summary as shipped, update the change and ADR indexes, and archive only after explicit confirmation immediately before moving the change.
 
 ## 6. Web defects found in the manual check
 
@@ -117,5 +117,5 @@ Red evidence (2026-12-01):
 - [x] 7.2 Assert in full the scenarios that were only partly asserted, in `session-navigation.test.tsx`: MA-04 "Seller is refused" (the home view does not open), MA-07 "Session ends during use" (sign-in opens), and MH-03 "Início after sign-in" (Início is selected). These scenarios describe behavior that already existed, so there is no Red run; each test was checked against a deliberate regression instead (no 401 handler, or every role accepted), and failed.
 - [x] 7.3 Remove the stale `src/features/example` references from `AGENTS.md` and `SETUP.md`.
 - [x] 7.4 Fix the web HTML root for SDK 58: `src/app/+html.tsx` now renders the head and body nodes from `useServerDocumentContext()`. Without them the page shipped no script and stayed on "Carregando…" (a `develop` regression from `expo-sdk-58`). Red: `pnpm test -- test/__tests__/root-document.test.tsx` failed 3/3 on the assertions; Green: 3/3 passed.
-- [ ] 7.5 Check the screens at 360 px and 430 px wide with no clipping or horizontal scroll.
-- [ ] 7.6 Verify by hand on a physical iPhone through Expo Go, the reference platform since 2026-12-02: manager, seller, wrong credentials, airplane mode, tabs, and Sair.
+- [x] 7.5 Moved to `f16-manager-indicators`, which migrates every screen to Midnight Radiance 2: check the screens at 360 px and 430 px wide with no clipping or horizontal scroll.
+- [x] 7.6 Moved to `f16-manager-indicators`: verify by hand on a physical iPhone through Expo Go, the reference platform since 2026-12-02: manager, seller, wrong credentials, airplane mode, tabs, and Sair.

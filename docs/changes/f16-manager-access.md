@@ -1,11 +1,11 @@
 ---
 change_id: f16-manager-access
 date: 2026-12-01
-status: in-progress
+status: shipped
 owners: []
 tags: [f16, us-016, us-001, rn-08, rn-14, auth, manager-home]
 related_adrs: []
-openspec_change: openspec/changes/f16-manager-access/
+openspec_change: openspec/changes/archive/2026-12-07-f16-manager-access/
 ---
 
 # F16 manager sign-in, session guard, and home tabs
@@ -181,14 +181,14 @@ cycle that followed (tasks.md §6) reran `pnpm verify`: exit 0 with 15 suites an
 ## Related artifacts
 
 - Task: [docs/tasks/f16-manager-access/task.md](../tasks/f16-manager-access/task.md)
-- Proposal: [proposal.md](../../openspec/changes/f16-manager-access/proposal.md)
+- Proposal: [proposal.md](../../openspec/changes/archive/2026-12-07-f16-manager-access/proposal.md)
 - Specifications:
-  [manager-auth](../../openspec/changes/f16-manager-access/specs/manager-auth/spec.md)
+  [manager-auth](../../openspec/changes/archive/2026-12-07-f16-manager-access/specs/manager-auth/spec.md)
   and
-  [manager-home](../../openspec/changes/f16-manager-access/specs/manager-home/spec.md)
-- Design: [design.md](../../openspec/changes/f16-manager-access/design.md)
+  [manager-home](../../openspec/changes/archive/2026-12-07-f16-manager-access/specs/manager-home/spec.md)
+- Design: [design.md](../../openspec/changes/archive/2026-12-07-f16-manager-access/design.md)
 - Tasks and TDD evidence:
-  [tasks.md](../../openspec/changes/f16-manager-access/tasks.md)
+  [tasks.md](../../openspec/changes/archive/2026-12-07-f16-manager-access/tasks.md)
 - Related ADRs:
   - Backend ADR 0005 (session authentication) in
     `PTA-Squad-Matheus-Lins-Backend`.
