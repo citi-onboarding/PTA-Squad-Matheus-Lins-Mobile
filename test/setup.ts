@@ -6,6 +6,8 @@
  * for reasons unrelated to what it is testing.
  */
 
+import { secureStoreItems } from "./mocks/secure-store";
+
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: jest.fn().mockResolvedValue(undefined),
   hideAsync: jest.fn().mockResolvedValue(undefined),
@@ -21,7 +23,17 @@ jest.mock("expo-font", () => ({
   useFonts: () => [true, null],
 }));
 
-// Every test starts with clean mocks.
+// Native keychain/keystore, which does not exist under Jest.
+jest.mock(
+  "expo-secure-store",
+  () => jest.requireActual("./mocks/secure-store").secureStoreModule,
+);
+
+// Suites never depend on a local `.env`: every request goes to this base URL.
+process.env.EXPO_PUBLIC_API_URL = "https://api.test";
+
+// Every test starts with clean mocks and an empty secure store.
 afterEach(() => {
   jest.clearAllMocks();
+  secureStoreItems.clear();
 });

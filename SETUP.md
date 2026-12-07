@@ -33,8 +33,10 @@ follows. If you change the font family, update the imports in
 
 ## 3. Remove the template's leftovers
 
-- [ ] `rm -rf src/features/example` — the reference feature
-- [ ] Point `src/app/index.tsx` at your own first screen
+- [x] `rm -rf src/features/example` — the reference feature (done in F16,
+      `f16-manager-access`)
+- [x] Point `src/app/index.tsx` at your own first screen (now
+      `src/app/(app)/index.tsx`, the manager home)
 - [ ] Keep `openspec/`, `docs/adr/`, `docs/changes/` and `docs/templates/` — they
       are the project's own specification and decision history from day one
 

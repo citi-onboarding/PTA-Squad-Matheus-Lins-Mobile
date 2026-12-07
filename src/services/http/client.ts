@@ -12,6 +12,22 @@ import { HttpError } from "./http-error";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
+/**
+ * How the session layer plugs into every request (backend ADR 0005): the
+ * client reads the stored token to send it as a Bearer credential, and reports
+ * a 401 on a request that carried it so the session can end.
+ */
+export type AuthConfig = {
+  getToken: () => Promise<string | null>;
+  onUnauthorized: () => void;
+};
+
+let auth: AuthConfig | null = null;
+
+export function configureAuth(config: AuthConfig | null) {
+  auth = config;
+}
+
 export type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
@@ -40,6 +56,10 @@ async function request<T>(
 
   const url = path.startsWith("http") ? path : `${env.apiBaseUrl}${path}`;
 
+  // An explicit Authorization header wins; otherwise the stored token is sent.
+  const storedToken =
+    headers.Authorization === undefined && auth ? await auth.getToken() : null;
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -48,6 +68,7 @@ async function request<T>(
       headers: {
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(storedToken ? { Authorization: `Bearer ${storedToken}` } : {}),
         ...headers,
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -68,6 +89,7 @@ async function request<T>(
   const payload = await parseBody(response);
 
   if (!response.ok) {
+    if (response.status === 401 && storedToken) auth?.onUnauthorized();
     throw new HttpError(
       response.status,
       `${method} ${url} responded ${response.status}.`,

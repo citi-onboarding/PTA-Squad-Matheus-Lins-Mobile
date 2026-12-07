@@ -8,6 +8,7 @@ import {
   Pressable,
   Text,
   TextInput,
+  type TextInputProps,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,6 +17,16 @@ import { colors } from "@/styles/tokens";
 
 import { Button } from "./button";
 
+type EntryProps = Pick<
+  TextInputProps,
+  | "value"
+  | "onChangeText"
+  | "secureTextEntry"
+  | "keyboardType"
+  | "autoCapitalize"
+  | "autoComplete"
+>;
+
 export function Input({
   label,
   error,
@@ -23,6 +34,7 @@ export function Input({
   disabled,
   readOnly,
   hint,
+  ...entry
 }: {
   label: string;
   error?: string;
@@ -30,7 +42,7 @@ export function Input({
   disabled?: boolean;
   readOnly?: boolean;
   hint?: string;
-}) {
+} & EntryProps) {
   return (
     <View className="gap-2">
       <Text className="font-medium text-text">{label}</Text>
@@ -39,6 +51,7 @@ export function Input({
           <Search size={16} color={colors["text-accent"]} accessible={false} />
         )}
         <TextInput
+          {...entry}
           accessibilityLabel={label}
           accessibilityHint={
             [hint, error].filter(Boolean).join(". ") || undefined
