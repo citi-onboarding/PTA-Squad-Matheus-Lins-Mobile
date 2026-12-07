@@ -4,18 +4,16 @@ import {
   type AtRiskCustomer,
   indicatorsService,
 } from "../services/indicators-service";
-import { type FetchProblem, problemOf } from "./fetch-problem";
+import { type FetchPhase, type FetchProblem, problemOf } from "./fetch-state";
 
 /**
  * The at-risk list of Risco (MH-05, MH-06, design D3). Nothing of it is kept
  * on the device: a failed fetch lists nobody and says why.
  */
 
-type Phase = "loading" | "refreshing" | "idle";
-
 type State = {
   customers: AtRiskCustomer[] | null;
-  phase: Phase;
+  phase: FetchPhase;
   problem: FetchProblem | null;
 };
 

@@ -12,6 +12,7 @@ import {
   HeroCard,
   KpiValue,
   ScreenHeader,
+  StatusText,
   TABULAR,
 } from "@/shared/components";
 import {
@@ -24,7 +25,7 @@ import {
 import { colors } from "@/styles/tokens";
 
 import { HOME_COPY } from "../copy";
-import type { FetchProblem } from "../hooks/fetch-problem";
+import type { FetchPhase, FetchProblem } from "../hooks/fetch-state";
 import { useWeeklyIndicators } from "../hooks/use-weekly-indicators";
 
 /**
@@ -85,7 +86,7 @@ function Status({
   phase,
   hasNumbers,
 }: {
-  phase: "loading" | "refreshing" | "idle";
+  phase: FetchPhase;
   hasNumbers: boolean;
 }) {
   if (phase === "refreshing")
@@ -93,17 +94,6 @@ function Status({
   if (phase === "loading" && !hasNumbers)
     return <StatusText>{HOME_COPY.loading}</StatusText>;
   return null;
-}
-
-function StatusText({ children }: { children: string }) {
-  return (
-    <Text
-      accessibilityLiveRegion="polite"
-      className="font-sans text-sm text-text-secondary"
-    >
-      {children}
-    </Text>
-  );
 }
 
 function ProblemBanner({

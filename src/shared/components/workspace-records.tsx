@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { colors } from "@/styles/tokens";
 
 import { Button } from "./button";
+import { GLASS_SURFACE } from "./midnight";
 import { StatusBadge } from "./workspace-controls";
 
 export type Row = { label: string; cents: number };
@@ -28,18 +29,14 @@ export function Card({
       <Pressable
         accessibilityRole="button"
         onPress={onActivate}
-        className="min-h-12 rounded-card-compact border border-hairline bg-glass-top p-4 active:bg-surface-interactive"
+        className={`min-h-12 active:bg-surface-interactive ${GLASS_SURFACE}`}
       >
         {children}
       </Pressable>
     );
   }
 
-  return (
-    <View className="min-w-0 gap-4 rounded-card-compact border border-hairline bg-glass-top p-4">
-      {children}
-    </View>
-  );
+  return <View className={`min-w-0 gap-4 ${GLASS_SURFACE}`}>{children}</View>;
 }
 
 export function ResponsiveTable({

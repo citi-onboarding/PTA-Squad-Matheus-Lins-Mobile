@@ -30,7 +30,7 @@ export function ScreenHeader({
       <Animated.View entering={titleIn} className="gap-1">
         <Text
           accessibilityRole="header"
-          className="font-display text-[26px] leading-8 tracking-tight text-text"
+          className="font-display text-display-mobile tracking-tight text-text"
         >
           {title}
         </Text>
@@ -56,8 +56,11 @@ export function ScreenHeader({
   );
 }
 
-const GLASS =
-  "gap-2 rounded-card-compact border border-hairline bg-glass-top p-4";
+/** The glass surface of every Midnight Radiance 2 card and panel. */
+export const GLASS_SURFACE =
+  "rounded-card-compact border border-hairline bg-glass-top p-4";
+
+const GLASS = `gap-2 ${GLASS_SURFACE}`;
 
 /** A glass card; with `onActivate` it is a button (MH-03). */
 export function GlassCard({
@@ -113,7 +116,19 @@ export function KpiValue({ children }: { children: string }) {
     <Text
       maxFontSizeMultiplier={1.6}
       style={TABULAR}
-      className="font-numeric text-[26px] leading-8 tracking-tight text-text"
+      className="font-numeric text-kpi tracking-tight text-text"
+    >
+      {children}
+    </Text>
+  );
+}
+
+/** A progress line, such as "Buscando…", announced politely. */
+export function StatusText({ children }: { children: string }) {
+  return (
+    <Text
+      accessibilityLiveRegion="polite"
+      className="font-sans text-sm text-text-secondary"
     >
       {children}
     </Text>

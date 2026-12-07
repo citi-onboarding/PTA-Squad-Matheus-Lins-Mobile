@@ -50,12 +50,18 @@
 - Two React Compiler lint findings fixed: `scale.set()` instead of assigning `.value`, and the Risco hook sets state only in the request callbacks.
 - Full run: `pnpm exec jest` 24 suites and 206 tests pass; `pnpm test:tooling` 29 pass; `pnpm typecheck` and `pnpm lint` (`--max-warnings=0`) clean. Jest still prints one "worker process has failed to exit gracefully" notice, left for Refactor to investigate.
 
-- [ ] 3.10 Explain Refactor in Brazilian Portuguese and obtain explicit approval before proceeding.
+- [x] 3.10 Explain Refactor in Brazilian Portuguese and obtain explicit approval before proceeding.
 
 ## 4. Refactor
 
-- [ ] 4.1 Improve structure without changing behavior: copy constants, shared fixtures, component names, tokens only (R6), accessibility props.
-- [ ] 4.2 Rerun the affected tests and keep them green.
+- [x] 4.1 Improve structure without changing behavior: copy constants, shared fixtures, component names, tokens only (R6), accessibility props.
+- [x] 4.2 Rerun the affected tests and keep them green.
+      Refactor evidence (2026-12-07), approved by the task owner the same day; behaviour unchanged:
+
+- `tailwind.config.js` reads `text-display-mobile` and `text-kpi` from `tokens.typography`, replacing four arbitrary `text-[26px] leading-8` classes (R6).
+- `GLASS_SURFACE` is shared by `Card`, `GlassCard`, and the sign-in form; `StatusText` replaces the progress text repeated in Início and Risco; `FetchPhase` lives with `FetchProblem` in `hooks/fetch-state.ts` for both hooks.
+- The Jest notice "a worker process has failed to exit gracefully" predates this change: the suite at `ea38e48` prints it too, and `pnpm exec jest --detectOpenHandles` finds no open handle in this branch. Left as is.
+- `pnpm exec jest` 24 suites and 206 tests pass; `pnpm test:tooling`, `pnpm typecheck`, and `pnpm lint` clean.
 
 ## 5. Consolidation
 

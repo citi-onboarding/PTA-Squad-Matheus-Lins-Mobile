@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type IndicatorSnapshot, indicatorSnapshot } from "@/services/storage";
 
 import { indicatorsService } from "../services/indicators-service";
-import { type FetchProblem, problemOf } from "./fetch-problem";
+import { type FetchPhase, type FetchProblem, problemOf } from "./fetch-state";
 
 /**
  * The home numbers (MH-02, MH-06, MH-07, design D3). The stored snapshot is
@@ -11,11 +11,9 @@ import { type FetchProblem, problemOf } from "./fetch-problem";
  * them succeed. A failure keeps the last numbers and says why.
  */
 
-type Phase = "loading" | "refreshing" | "idle";
-
 type State = {
   numbers: IndicatorSnapshot | null;
-  phase: Phase;
+  phase: FetchPhase;
   problem: FetchProblem | null;
 };
 

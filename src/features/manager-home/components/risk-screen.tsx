@@ -1,7 +1,13 @@
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Alert, Button, GlassCard, ScreenHeader } from "@/shared/components";
+import {
+  Alert,
+  Button,
+  GlassCard,
+  ScreenHeader,
+  StatusText,
+} from "@/shared/components";
 import { colors } from "@/styles/tokens";
 
 import { HOME_COPY } from "../copy";
@@ -43,21 +49,9 @@ export function RiskScreen() {
           }
         />
         {phase === "refreshing" && (
-          <Text
-            accessibilityLiveRegion="polite"
-            className="font-sans text-sm text-text-secondary"
-          >
-            {HOME_COPY.refreshing}
-          </Text>
+          <StatusText>{HOME_COPY.refreshing}</StatusText>
         )}
-        {phase === "loading" && (
-          <Text
-            accessibilityLiveRegion="polite"
-            className="font-sans text-sm text-text-secondary"
-          >
-            {risk.loading}
-          </Text>
-        )}
+        {phase === "loading" && <StatusText>{risk.loading}</StatusText>}
         {problem && (
           <View className="gap-3">
             <Alert tone={problem === "offline" ? "warning" : "error"} announce>

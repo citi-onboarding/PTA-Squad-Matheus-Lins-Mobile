@@ -8,7 +8,7 @@ import {
 import Animated from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Alert, Button, Input } from "@/shared/components";
+import { Alert, Button, GLASS_SURFACE, Input } from "@/shared/components";
 import { titleIn } from "@/shared/motion";
 
 import { useSignInForm } from "../hooks/use-sign-in-form";
@@ -36,7 +36,7 @@ export function SignInScreen() {
             </Text>
             <Text
               accessibilityRole="header"
-              className="font-display text-[26px] leading-8 tracking-tight text-text"
+              className="font-display text-display-mobile tracking-tight text-text"
             >
               Área da gerência
             </Text>
@@ -45,7 +45,7 @@ export function SignInScreen() {
             </Text>
           </Animated.View>
 
-          <View className="gap-4 rounded-card-compact border border-hairline bg-glass-top p-4">
+          <View className={`gap-4 ${GLASS_SURFACE}`}>
             <Input
               label="E-mail"
               value={form.email}

@@ -29,7 +29,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
           <View className="gap-2">
             <Text
               accessibilityRole="header"
-              className="font-display text-[26px] leading-8 tracking-tight text-text"
+              className="font-display text-display-mobile tracking-tight text-text"
             >
               Sem conexão
             </Text>
