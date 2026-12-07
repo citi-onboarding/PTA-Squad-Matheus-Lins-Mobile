@@ -1,8 +1,11 @@
 ---
-version: alpha
-name: DistriLux — Midnight Radiance
-description: Approved dark-purple visual system for the DistriLux commercial web portal and manager mobile app (F04).
+version: 2.0 (mobile)
+name: DistriLux Gestão — Midnight Radiance 2 (Mobile)
+description: Mobile edition of Midnight Radiance 2, the visual standard since 2026-12-05, for the manager app (Expo SDK 58, React Native 0.88, NativeWind 4, Reanimated 4). Uses the approved web values through the token names in src/styles/tokens.json, and departs from them only where React Native cannot render them.
+parent: Midnight Radiance 2 (Charged), the web portal's DESIGN.md, approved 2026-12-05 (web ADR 0003)
+supersedes: docs/design/midnight-radiance-v1-legacy.md
 colors:
+  # --- approved v1 palette (unchanged) ---
   canvas: "#15072B"
   canvas-secondary: "#1D0B3B"
   surface: "#291256"
@@ -30,40 +33,91 @@ colors:
   info-surface: "#192D50"
   neutral: "#C6B7DF"
   neutral-surface: "#322541"
+  # --- Midnight Radiance 2 roles used on mobile (tokens.json, MW-07) ---
+  canvas-deep: "#0D041B"
+  glass-top: "#3A1C7294"
+  glass-bottom: "#1D0B3B8F"
+  glass-strong: "#291256F5"
+  hairline: "#BDA4F524"
+  primary-tint: "#FFD8001F"
+  primary-ring: "#FFD80024"
+  violet-glow: "#925AFF"
+  role-seller: "#BDA4F5"
+  role-manager: "#FFD800"
+  role-finance: "#86EFAC"
+  role-admin: "#FDA4AF"
 typography:
-  page-title:
-    { fontFamily: Manrope, fontSize: 32px, fontWeight: 700, lineHeight: 40px }
-  page-title-mobile:
-    { fontFamily: Manrope, fontSize: 26px, fontWeight: 700, lineHeight: 34px }
-  section-title:
-    { fontFamily: Manrope, fontSize: 24px, fontWeight: 600, lineHeight: 32px }
-  financial-display:
-    { fontFamily: Manrope, fontSize: 32px, fontWeight: 700, lineHeight: 40px }
-  subtitle:
-    { fontFamily: Manrope, fontSize: 18px, fontWeight: 600, lineHeight: 26px }
-  body: { fontFamily: Inter, fontSize: 16px, fontWeight: 400, lineHeight: 24px }
-  body-small:
-    { fontFamily: Inter, fontSize: 14px, fontWeight: 400, lineHeight: 20px }
-  label:
-    { fontFamily: Inter, fontSize: 14px, fontWeight: 500, lineHeight: 20px }
+  display-mobile:
+    {
+      fontFamily: Bricolage Grotesque,
+      fontSize: 26px,
+      fontWeight: 800,
+      lineHeight: 32px,
+      letterSpacing: -0.04em,
+    }
+  section-title-v2:
+    {
+      fontFamily: Bricolage Grotesque,
+      fontSize: 21px,
+      fontWeight: 700,
+      lineHeight: 28px,
+      letterSpacing: -0.02em,
+    }
+  subtitle-v2:
+    {
+      fontFamily: Bricolage Grotesque,
+      fontSize: 16px,
+      fontWeight: 700,
+      lineHeight: 24px,
+    }
+  eyebrow:
+    {
+      fontFamily: Inter,
+      fontSize: 11px,
+      fontWeight: 700,
+      lineHeight: 16px,
+      letterSpacing: 0.14em,
+      textTransform: uppercase,
+    }
+  kpi-value:
+    {
+      fontFamily: Inter,
+      fontSize: 26px,
+      fontWeight: 800,
+      lineHeight: 32px,
+      letterSpacing: -0.03em,
+      fontFeature: '"tnum" 1',
+    }
+  financial-display-v2: {
+      fontFamily: Inter,
+      fontSize: "clamp(26px, 3vw, 34px)",
+      fontWeight: 800,
+      lineHeight: "1.25",
+      letterSpacing: -0.035em,
+      fontFeature: '"tnum" 1',
+    } # mobile: 26px / 32px, the size the web renders at phone widths
+  body-v2:
+    { fontFamily: Inter, fontSize: 14px, fontWeight: 400, lineHeight: 22px }
+  body-large:
+    { fontFamily: Inter, fontSize: 16px, fontWeight: 400, lineHeight: 26px }
+  label-v2: {
+      fontFamily: Inter,
+      fontSize: 13px,
+      fontWeight: 550,
+      lineHeight: 20px,
+    } # mobile: weight 500, the nearest loaded Inter weight
   action:
     { fontFamily: Inter, fontSize: 14px, fontWeight: 600, lineHeight: 20px }
   caption:
     { fontFamily: Inter, fontSize: 12px, fontWeight: 400, lineHeight: 18px }
-  financial-table:
-    {
-      fontFamily: Inter,
-      fontSize: 14px,
-      fontWeight: 400,
-      lineHeight: 20px,
-      fontFeature: '"tnum" 1',
-    }
+  chip: { fontFamily: Inter, fontSize: 12px, fontWeight: 650, lineHeight: 18px } # mobile: weight 600
 rounded:
-  badge: 4px
-  control: 8px
-  card: 12px
-  dialog: 16px
-  pill: 999px
+  pill: 999px # chips, status tags, role tags, toasts
+  button: 999px # every button is a pill
+  control-v2: 14px # inputs, list rows, tab-bar items
+  banner: 16px
+  card-compact: 20px # mobile cards (the web's 28px card-v2 is for wide layouts)
+  dialog-v2: 24px # dialogs and bottom sheets
 spacing:
   xxs: 4px
   xs: 8px
@@ -73,383 +127,478 @@ spacing:
   xl: 32px
   xxl: 48px
   xxxl: 64px
+easing:
+  standard: cubic-bezier(.2, .8, .2, 1) # Easing.bezier(0.2, 0.8, 0.2, 1)
+  in-out-cubic: cubic-bezier(.65, 0, .35, 1)
 motion:
   feedback: { duration: 150ms, timingFunction: ease-out }
-  tab: { duration: 180ms, timingFunction: ease-out }
-  overlay: { duration: 220ms, timingFunction: ease-out }
-  toast: { duration: 200ms, timingFunction: ease-out }
-  progress: { duration: 350ms, timingFunction: ease-out }
+  press: { duration: 200ms, timingFunction: "{easing.standard}" }
+  tab-v2: { duration: 250ms, timingFunction: ease-out }
+  overlay-v2: { duration: 200ms, timingFunction: ease }
+  dialog: { duration: 300ms, timingFunction: "{easing.standard}" }
+  toast-v2: { duration: 350ms, timingFunction: "{easing.standard}" }
+  progress-v2: { duration: 350ms, timingFunction: "{easing.standard}" }
+  enter: { duration: 650ms, timingFunction: "{easing.standard}" }
+  enter-title: { duration: 1000ms, timingFunction: "{easing.standard}" }
+  data-grow:
+    { duration: 1100ms, timingFunction: "{easing.standard}", delay: 300ms }
+  pulse: { duration: 2600ms, timingFunction: ease-out }
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.action}"
-    rounded: "{rounded.control}"
-    padding: "{spacing.sm}"
-    height: 44px
-  button-primary-hover:
-    {
-      backgroundColor: "{colors.primary-hover}",
-      textColor: "{colors.on-primary}",
-    }
-  button-primary-pressed:
-    {
-      backgroundColor: "{colors.primary-pressed}",
-      textColor: "{colors.on-primary}",
-    }
-  button-secondary:
-    backgroundColor: "{colors.surface-interactive}"
-    textColor: "{colors.text}"
-    typography: "{typography.action}"
-    rounded: "{rounded.control}"
-    padding: "{spacing.sm}"
-    height: 44px
-  button-outline:
-    backgroundColor: transparent
-    textColor: "{colors.text-accent}"
-    typography: "{typography.action}"
-    rounded: "{rounded.control}"
-    height: 44px
-  button-disabled:
-    {
-      backgroundColor: "{colors.neutral-surface}",
-      textColor: "{colors.text-secondary}",
-    }
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    typography: "{typography.body}"
-    rounded: "{rounded.control}"
-    padding: "{spacing.sm}"
-    height: 44px
-  card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.card}"
-    padding: "{spacing.md}"
-  table:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    typography: "{typography.body-small}"
-    rounded: "{rounded.control}"
-  status-success:
-    {
-      backgroundColor: "{colors.success-surface}",
-      textColor: "{colors.success}",
-      rounded: "{rounded.badge}",
-      typography: "{typography.caption}",
-    }
-  status-error:
-    {
-      backgroundColor: "{colors.error-surface}",
-      textColor: "{colors.error}",
-      rounded: "{rounded.badge}",
-      typography: "{typography.caption}",
-    }
-  status-warning:
-    {
-      backgroundColor: "{colors.warning-surface}",
-      textColor: "{colors.warning}",
-      rounded: "{rounded.badge}",
-      typography: "{typography.caption}",
-    }
-  status-neutral:
-    {
-      backgroundColor: "{colors.neutral-surface}",
-      textColor: "{colors.neutral}",
-      rounded: "{rounded.badge}",
-      typography: "{typography.caption}",
-    }
-  status-info:
-    {
-      backgroundColor: "{colors.info-surface}",
-      textColor: "{colors.info}",
-      rounded: "{rounded.badge}",
-      typography: "{typography.caption}",
-    }
-  alert:
-    {
-      backgroundColor: "{colors.surface}",
-      textColor: "{colors.text-secondary}",
-      rounded: "{rounded.control}",
-      padding: "{spacing.md}",
-    }
-  dialog:
-    {
-      backgroundColor: "{colors.surface}",
-      textColor: "{colors.text}",
-      rounded: "{rounded.dialog}",
-      padding: "{spacing.lg}",
-    }
-  toast:
-    {
-      backgroundColor: "{colors.surface}",
-      textColor: "{colors.text}",
-      rounded: "{rounded.control}",
-      padding: "{spacing.md}",
-    }
-  tab-active:
-    {
-      backgroundColor: "{colors.canvas-secondary}",
-      textColor: "{colors.primary}",
-      typography: "{typography.action}",
-    }
-  tab-inactive:
-    {
-      backgroundColor: "{colors.canvas-secondary}",
-      textColor: "{colors.text-secondary}",
-      typography: "{typography.label}",
-    }
-  loading:
-    {
-      backgroundColor: "{colors.surface-interactive}",
-      textColor: "{colors.text-secondary}",
-    }
-  empty-state:
-    {
-      backgroundColor: "{colors.canvas-secondary}",
-      textColor: "{colors.text-secondary}",
-      rounded: "{rounded.card}",
-      padding: "{spacing.lg}",
-    }
-  credit-summary:
-    {
-      backgroundColor: "{colors.surface}",
-      textColor: "{colors.text}",
-      rounded: "{rounded.card}",
-      padding: "{spacing.md}",
-    }
-  progress-track:
-    {
-      backgroundColor: "{colors.progress-track}",
-      rounded: "{rounded.pill}",
-      height: 8px,
-    }
-  progress-fill:
     {
       backgroundColor: "{colors.primary}",
-      rounded: "{rounded.pill}",
-      height: 8px,
+      textColor: "{colors.on-primary}",
+      typography: "{typography.action}",
+      rounded: "{rounded.button}",
+      minHeight: 48px,
+      pressed: { backgroundColor: "{colors.primary-pressed}", scale: 0.96 },
     }
-  timeline:
+  button-secondary:
     {
-      backgroundColor: "{colors.surface}",
+      backgroundColor: "{colors.surface-interactive}",
+      borderColor: "{colors.control-border}",
       textColor: "{colors.text}",
-      padding: "{spacing.md}",
+      rounded: "{rounded.button}",
+      minHeight: 48px,
+      pressed:
+        {
+          backgroundColor: "{colors.primary-tint}",
+          borderColor: "{colors.primary}",
+          textColor: "{colors.primary}",
+          scale: 0.96,
+        },
+    }
+  button-ghost:
+    {
+      textColor: "{colors.text-accent}",
+      pressedTextColor: "{colors.primary}",
+      minHeight: 48px,
+    }
+  input:
+    {
+      backgroundColor: "{colors.canvas-secondary}",
+      borderColor: "{colors.control-border}",
+      focusBorderColor: "{colors.focus}",
+      focusRing: "{colors.primary-ring}",
+      rounded: "{rounded.control-v2}",
+      minHeight: 48px,
+    }
+  card:
+    {
+      backgroundColor: "{colors.glass-top} over {colors.canvas}",
+      borderColor: "{colors.hairline}",
+      topHighlight: "white at 6 %",
+      rounded: "{rounded.card-compact}",
+      padding: 16px,
+    }
+  card-interactive:
+    {
+      extends: card,
+      borderColor: "{colors.control-border}",
+      pressed: { borderColor: "{colors.primary}", scale: 0.98 },
+    }
+  card-hero:
+    {
+      extends: card,
+      borderColor: "primary at 30 %",
+      valueColor: "{colors.primary}",
+      valueGlow: "text shadow 0 0 24px, primary at 35 % (web glow-value)",
+    }
+  chip:
+    {
+      typography: "{typography.chip}",
+      rounded: "{rounded.pill}",
+      paddingX: 10px,
+      paddingY: 3px,
+    }
+  banner:
+    {
+      rounded: "{rounded.banner}",
+      padding: 12px 14px,
+      borderWidth: 1px,
+      borderColor: currentColor,
     }
   app-header:
     {
       backgroundColor: "{colors.canvas}",
-      textColor: "{colors.text}",
-      height: 64px,
+      paddingX: 16px,
+      eyebrowLine: "Olá, <nome> · atualizado às HH:mm",
+      title: "{typography.display-mobile}",
+      borderBottom: "{colors.hairline}",
     }
-  sidebar:
+  tab-bar:
     {
-      backgroundColor: "{colors.canvas-secondary}",
-      textColor: "{colors.text-secondary}",
-      width: 248px,
+      backgroundColor: "{colors.glass-bottom} over {colors.canvas}",
+      borderTop: "{colors.hairline}",
+      itemMinHeight: 48px,
+      itemRounded: "{rounded.control-v2}",
+      activeFill: "{colors.primary-tint}",
+      activeColor: "{colors.primary}",
+      inactiveColor: "{colors.text-secondary}",
+      iconSize: 20px,
     }
-  mobile-nav:
+  sheet:
     {
-      backgroundColor: "{colors.canvas-secondary}",
-      textColor: "{colors.text-secondary}",
+      backgroundColor: "{colors.glass-strong}",
+      borderColor: "primary at 30 %",
+      rounded: "{rounded.dialog-v2}",
+      padding: 24px,
+      backdrop: "{colors.overlay}",
     }
-  mobile-action-bar:
+  toast:
     {
-      backgroundColor: "{colors.surface}",
-      textColor: "{colors.text}",
-      padding: "{spacing.md}",
+      backgroundColor: "{colors.glass-strong}",
+      borderColor: "{colors.primary}",
+      rounded: "{rounded.pill}",
+      padding: 12px 18px,
+      position: "bottom, above the tab bar and safe area",
+    }
+  status-dot:
+    {
+      size: 8px,
+      halo: "0 → 7px, fading",
+      ok: "{colors.success}",
+      stale: "{colors.warning}",
+    }
+  progress:
+    {
+      trackColor: "{colors.progress-track}",
+      fillColor: "{colors.primary}",
+      height: 10px,
+      rounded: "{rounded.pill}",
     }
 ---
 
-# DistriLux — Midnight Radiance
+# DistriLux Gestão — Midnight Radiance 2 (Mobile)
 
-**Status.** Midnight Radiance was approved internally by the squad and manager, as confirmed in the F04 handoff on 2026-11-28. The fixture-backed visual proposal is implemented. The requester approved the visual proposal and reported forwarding it for validation on 2026-11-29. Feedback is pending. The recipient, channel and client receipt are unconfirmed.
+**Status.** The visual standard of the manager app. Midnight Radiance 2 was approved by Matheus (manager) on 2026-12-05, in the review of web pull request #13 and in web [ADR 0003](https://github.com/citi-onboarding/PTA-Squad-Matheus-Lins-web/blob/main/docs/adr/0003-midnight-radiance-2.md), as the standard of the portal and the manager app. This mobile edition was written by Thiago on 2026-12-04 and aligned with the approved values and the token names of `src/styles/tokens.json` on 2026-12-07 (pull request #6). The client (Sofia B.) has not reviewed it yet: record her review in the table at the end.
 
-**Scope:** F04, PTA 2026.2. Web portal (React/Tailwind) and manager application (React Native/Expo). The only screen redesign in F04 is the customer record, at 390 px and wide desktop. The PRD and Product-approved wireframe define screens, information, flow and states. Midnight Radiance defines their visual presentation.
+**Source of truth.** This file alone answers visual questions for the app. The v1 text is kept unchanged in [`docs/design/midnight-radiance-v1-legacy.md`](docs/design/midnight-radiance-v1-legacy.md) as the record of the screens built up to F16. Those screens use v1 tokens until the adoption task (#27) migrates them: v2 values, the Bricolage font and the motion catalogue reach code only through that task, never hand-coded in a screen.
 
-**Source of truth:** the F04 task, approved PRD (sections 10 and 10.1), Product-approved wireframe and repository instructions determine product requirements. The Midnight Radiance catalogue dated 27 November 2026 supplies the approved visual identity. Resolve discrepancies with the team, never remove wireframe information to fit a concept. Keep this document and platform token implementations synchronized. The team-edition offline wireframe became available and informed the separately approved visual prototype. Its PRD comparison documents states and transitions that the team edition leaves open. The repository deliverable remains fixture-backed. Mobile owns the canonical token JSON and uses NativeWind and its existing Expo providers. The manager workspace uses existing navigation patterns. The redesigned customer record is a web deliverable. See [ADR 0001](docs/adr/0001-midnight-radiance.md).
+**Values.** Every value comes from the approved web `DESIGN.md` through a key in `tokens.json`. A v2 value that differs from a v1 role has a `-v2` key (`card-v2`, `section-title-v2`), and the v1 key keeps its value. Mobile departs from the web only where React Native cannot render the web value; each departure is marked "mobile:" in the front matter and listed in "Token coupling with the web"
 
-## Overview
+**Scope.** The manager app, "DistriLux Gestão" (US-016, US-017, US-022):
 
-Operational sophistication: a calm, precise, high-contrast commercial workspace. Dark purple establishes a continuous canvas; lighter purple surfaces organize work; saturated yellow directs attention; soft white and lavender keep dense information readable. The interface should feel like a purpose-built business tool, not a promotional landing page, gaming dashboard or generic AI template.
+- sign-in restricted to management;
+- "Esta semana" (a few clear numbers);
+- "Clientes em risco";
+- "Avisos";
+- pull-to-refresh;
+- offline snapshot;
+- access denied.
 
-Optimize for rapid customer lookup, clear financial interpretation and reliable interaction. Make the current page, key information and next action evident. Use the existing brand assets without inventing or redesigning the logo. Do not implement business logic, API integration, additional screens or a second theme as part of F04.
+The app reads only the portal back-end, never the ERP. This document changes presentation only: no new screens, routes, data or business rules.
+
+**What carries over from the web edition:**
+
+- the palette and semantic roles;
+- the role colours;
+- Bricolage Grotesque for headings;
+- Inter 800 with tabular numbers for values;
+- pill buttons and chips, and larger corners;
+- the "one hero per region" rule;
+- one easing curve;
+- one entrance cascade per screen change;
+- numbers shown at their final value;
+- status loops paired with text.
+
+**What does not carry over:**
+
+- the ambient canvas (aurora animation, constellation, lightning);
+- the delivery-truck transition;
+- the cursor spotlight, 3D tilt, magnetic buttons and parallax;
+- the typewriter hero;
+- the command palette;
+- gradient text.
+
+These need a pointer or a web canvas, or cost too much on a phone. The manager app stays calm: it is checked quickly, often on the move.
+
+## Platform baseline (as found in the repository on 2026-12-07)
+
+| Need                     | Available now                                                                                             | Note                                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Styling                  | NativeWind 4.2.7 + `tailwind.config.js` reading `src/styles/tokens.json` (Expo SDK 58, React Native 0.88) | Rule R6: colours, fonts and radii come from tokens, never literal hex                                                       |
+| Motion                   | `react-native-reanimated` 4.7.1 + worklets 0.13.0                                                         | Layout animations (`entering`/`exiting`), `Keyframe`, `withTiming`, `withRepeat`, `useReducedMotion`, `ReduceMotion.System` |
+| Gestures                 | `react-native-gesture-handler` 3.3                                                                        | Press feedback, swipe if a flow asks for it                                                                                 |
+| Vector art and gradients | `react-native-svg` 15.16                                                                                  | Use `<LinearGradient>`/`<RadialGradient>` inside `<Svg>` for the few gradients. No new dependency.                          |
+| Icons                    | `lucide-react-native`                                                                                     | Same family as the web, stroke 1.8–2                                                                                        |
+| Fonts                    | `expo-font` + `@expo-google-fonts/inter`, `manrope` (`barlow` is also installed)                          | Bricolage Grotesque and Inter 800 need new font imports (see Typography)                                                    |
+| Blur                     | **Not installed**                                                                                         | No glass blur. Use solid composited colours (below). `expo-blur` only with approval.                                        |
+| Linear gradient view     | **Not installed**                                                                                         | Use `react-native-svg`. `expo-linear-gradient` only with approval.                                                          |
+| Haptics                  | **Not installed**                                                                                         | Optional future: `expo-haptics` for "Marcar como tratado" and refresh. Needs approval.                                      |
+
+Every new dependency follows `AGENTS.md`:
+
+- install with `pnpm exec expo install`, with an exact pin;
+- open an ADR;
+- a native dependency or an `app.json` change means a new native build, which must be said in the proposal and the PR.
+
+## Concept on a phone
+
+**Night switchboard, at rest.** It is the same idea as on the web: dark purple everywhere, yellow only where something is live. The phone shows it through **static light** instead of moving light:
+
+- a soft violet glow painted once behind the header;
+- yellow on the hero number and the selected tab;
+- a breathing sync dot.
+
+Nothing loops except status. Nothing moves unless the user acted or the screen changed.
 
 ## Colors
 
-| Role                | Token                 | Value     | Usage                                               |
-| ------------------- | --------------------- | --------- | --------------------------------------------------- |
-| Main canvas         | `canvas`              | `#15072B` | Application background and header                   |
-| Secondary canvas    | `canvas-secondary`    | `#1D0B3B` | Navigation, secondary sections                      |
-| Surface             | `surface`             | `#291256` | Forms, tables, grouped content                      |
-| Interactive surface | `surface-interactive` | `#3A1C72` | Secondary actions, selected or interactive surfaces |
-| Primary accent      | `primary`             | `#FFD800` | One dominant action, focus and selected indicators  |
-| Text on yellow      | `on-primary`          | `#15072B` | Labels and icons on yellow fills                    |
-| Text                | `text`                | `#F8F5FF` | Main reading and routine amounts                    |
-| Secondary text      | `text-secondary`      | `#C6B7DF` | Metadata, helper text and labels                    |
-| Accent text         | `text-accent`         | `#BDA4F5` | Secondary icons, links and details                  |
-| Control outline     | `control-border`      | `#9276C5` | Visible boundaries for controls                     |
-| White               | `white`               | `#FFFFFF` | Limited high-contrast details                       |
+The v1 palette, its contrast table and its semantic rules apply unchanged. The table below lists only the v2 roles the app uses.
 
-Prefer purple over large white or yellow surfaces. Do not enforce arbitrary color coverage percentages. Reserve solid yellow for the highest-priority action within a task or region. Yellow financial emphasis is appropriate only when it improves scanning; routine amounts remain white. Distinguish warnings from brand emphasis with explicit labels, icons and context. Errors are rose/red, success green, sending/information blue, inactive/neutral lavender. Never communicate state through color alone.
+**Glass without blur.** The app paints no animated background, so a translucent glass colour over the plain `canvas` already looks like the web's glass: `glass-top` over `canvas` composites to `#2A1354` and `glass-bottom` to `#190934`. Use the glass tokens directly on a `canvas` background; no blur library and no extra solid colour token are needed.
 
-The semantic colors above retain the proposed catalogue. Warning and brand share a hue intentionally but not a role. Warning banners use purple surfaces with yellow text/icon or the warning-surface token; avoid large pale-yellow cards. Do not apply yellow text on white. Use dark text on solid yellow buttons.
+| Token          | Value                            | Usage                                                                         |
+| -------------- | -------------------------------- | ----------------------------------------------------------------------------- |
+| `glass-top`    | `#3A1C72` @ 58 %                 | Card surface over `canvas` (shows as `#2A1354`)                               |
+| `glass-bottom` | `#1D0B3B` @ 56 %                 | Tab bar over `canvas` (shows as `#190934`), the lower stop of a card gradient |
+| `glass-strong` | `#291256` @ 96 %                 | Dialogs, bottom sheets, toasts                                                |
+| `hairline`     | `#BDA4F5` @ 14 %                 | Dividers and non-interactive card borders. **Decorative only** (1.30:1).      |
+| white @ 6 %    | `border-white/[0.06]`            | 1 px top border that gives cards a lit edge (the web `inset-highlight`)       |
+| `primary-tint` | `#FFD800` @ 12 %                 | Active tab fill, pressed secondary button, selected row                       |
+| primary @ 30 % | `border-primary/30`              | Border of the single hero card, top line of an action bar, sheet border       |
+| `primary-ring` | `#FFD800` @ 14 %                 | Focus ring around a focused input                                             |
+| `violet-glow`  | `#925AFF`                        | Static radial art behind the header only. Never text.                         |
+| `role-*`       | lavender / yellow / green / rose | Avatar fill + role tag. Identity, not status: always next to the role name.   |
 
-### Contrast and focus
+NativeWind opacity modifiers (`border-primary/30`) are acceptable when the alpha is not a named token, as for the two rows above. Prefer a named token whenever one exists, so web and mobile stay in sync.
 
-The following sRGB contrast ratios were calculated from the hex tokens using WCAG relative luminance (rounded to two decimals):
+### Contrast (WCAG relative luminance, from the hex tokens)
 
-| Foreground / background              |   Ratio | Interpretation                                 |
-| ------------------------------------ | ------: | ---------------------------------------------- |
-| Primary / canvas                     | 13.74:1 | Normal text passes AA                          |
-| Primary / surface                    | 11.46:1 | Normal text passes AA                          |
-| Text / surface                       | 14.82:1 | Normal text passes AA                          |
-| Secondary text / interactive surface |  7.07:1 | Normal text passes AA                          |
-| Control border / surface             |  4.27:1 | Non-text boundary passes 3:1                   |
-| Control border / interactive surface |  3.54:1 | Non-text boundary passes 3:1                   |
-| Accent text / interactive surface    |  6.16:1 | Normal text passes AA                          |
-| Success / success surface            |  8.75:1 | Normal text passes AA                          |
-| Error / error surface                |  7.27:1 | Normal text passes AA                          |
-| Info / info surface                  |  7.60:1 | Normal text passes AA                          |
-| Neutral / neutral surface            |  7.61:1 | Normal text passes AA                          |
-| Warning / warning surface            |  9.21:1 | Normal text passes AA                          |
-| Progress fill / progress track       |  7.92:1 | Non-text indicator passes 3:1                  |
-| Interactive surface / surface        |  1.21:1 | Insufficient as sole required control boundary |
-| Surface / canvas                     |  1.20:1 | Decorative separation only                     |
-| Primary / white                      |  1.39:1 | Do not use for text or required indicators     |
+| On `glass-top` (`#2A1354`) |   Ratio |     | On `glass-bottom` (`#190934`) |   Ratio |
+| -------------------------- | ------: | --- | ----------------------------- | ------: |
+| `text`                     | 14.73:1 |     | `text`                        | 17.22:1 |
+| `text-secondary`           |  8.49:1 |     | `text-secondary`              |  9.93:1 |
+| `text-accent`              |  7.40:1 |     | `primary` (active tab)        | 13.31:1 |
+| `primary`                  | 11.39:1 |     | `success`                     | 13.21:1 |
+| `error`                    |  8.39:1 |     | `error`                       |  9.81:1 |
 
-Maintain at least 4.5:1 for normal text, 3:1 for large text and 3:1 for applicable non-text controls/indicators. Low-contrast decorative dividers are not a substitute for control boundaries. Give interactive cards, inputs and secondary buttons a visible `control-border` when their boundaries are necessary. Use a 2 px visible focus outline with 2 px offset (or equivalent native focus treatment); on yellow fills use a dark inner gap so the outline remains distinct. Verify actual backgrounds, states and adjacent colors. Contrast calculations alone do not establish WCAG 2.2 AA conformance.
+- `primary` on the active tab fill (`primary-tint` over the tab bar) stays above 10:1.
+- `control-border` keeps 4.27:1 on `surface`: it is the boundary for inputs and **interactive** cards. The `hairline` is never the only boundary of something tappable.
+- These are calculations, not a conformance claim. Check real devices with large text and both platforms' screen readers.
 
 ## Typography
 
-Use Manrope for headings and important numeric displays; Inter for dense reading, navigation, controls, tables and metadata. The type tokens define the exact proposed sizes, weights and line heights. The 12 px caption is for secondary information only; never use it for critical instructions or essential financial values. Avoid excessive all-caps and avoid very light weights on dark backgrounds.
+| Role                                                        | Font                                                         | Mobile size                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| Screen title ("Esta semana", "Clientes em risco", "Avisos") | `display-mobile`: Bricolage Grotesque 800, −0.04 em          | 26 / 32                                |
+| Section title / card title                                  | `section-title-v2`, `subtitle-v2`: Bricolage 700             | 21 / 28, 16 / 24                       |
+| Header line ("Olá, Fernanda · atualizado às 14:32")         | `caption`: Inter 400, `text-secondary`                       | 12 / 18                                |
+| Eyebrow (optional, at most once per screen)                 | `eyebrow`: Inter 700, +0.14 em, uppercase                    | 11 / 16                                |
+| Hero value (weekly revenue)                                 | `financial-display-v2`: Inter 800, tabular, `primary`        | 26 / 32 (the web clamp at phone width) |
+| Card value (overdue customers, risk counts)                 | `kpi-value`: Inter 800, tabular                              | 26 / 32                                |
+| Body, long text                                             | `body-v2`, `body-large`: Inter 400                           | 14 / 22, 16 / 26                       |
+| Labels, buttons, chips, tab labels                          | `label-v2` (500 on mobile), `action`, `chip` (600 on mobile) | 13 / 20, 14 / 20, 12 / 18              |
 
-- Web: prefer scalable `rem` equivalents and system sans-serif fallbacks. Mobile: translate token sizes to logical units and respect native font scaling. Do not fix text containers so that larger fonts clip.
-- Use tabular numerals for comparable financial values wherever supported and verify the feature on each platform. Right-align numeric table columns. Keep currency signs and amounts together when possible, but permit graceful layout reflow for long values.
-- Load actual font families and required weights before visual approval. The previous PDF used Inter Display as a Manrope substitute. No font rendering, package compatibility or licensing checks have been executed in either boilerplate for this draft.
+**Loading fonts**
+
+- Add these imports to `AppProviders`' `useFonts` in the adoption task (#27), with the dependency approval and its ADR:
+  - `Inter_700Bold` and `Inter_800ExtraBold`, from the Inter package already installed;
+  - Bricolage Grotesque 700 and 800, through its `@expo-google-fonts` package (confirm the package name and version with `pnpm exec expo install`, and check the OFL licence in the ADR).
+- Extend `fontFamily` in `tailwind.config.js` with `display` (Bricolage 800), `display-bold` (Bricolage 700) and `numeric` (Inter 800).
+- Keep Manrope as the fallback until every screen has migrated.
+- `barlow` is installed but not part of the system: do not use it.
+
+**Font scaling**
+
+- Never set `allowFontScaling={false}`.
+- On KPI cards you may cap `maxFontSizeMultiplier` at 1.6. Let values wrap rather than clip.
+- Use `fontVariant: ['tabular-nums']` for every amount and count. Keep "R$" and the amount on one line when possible, but allow reflow.
 
 ## Layout
 
-Use the 4 px spacing scale from the tokens. Prefer 16 px internal spacing, 24 px between related groups and 32 px between major sections; compact tables may use smaller spacing without sacrificing readability. Keep related information together with alignment and whitespace rather than wrapping each individual value in a card.
+- **Screen:** `SafeAreaView` (edge-to-edge is already on), 16 px horizontal margins, content in a `ScrollView` with a `RefreshControl`.
+- **Header:**
+  - the greeting line with the real fetch time, plus " (sem conexão)" when offline;
+  - the screen title in `display`;
+  - a hairline bottom border;
+  - optional static art: a violet radial glow drawn with `react-native-svg`, at most 120 px tall, `pointerEvents="none"`.
+- **Content:** a vertical stack of cards, 12 px gap. Metrics may sit in a 2-column grid (`flex-row flex-wrap`, 8 px gap) when the values fit. Long names wrap.
+- **Tab bar:**
+  - three destinations, Início (`LayoutDashboard`), Risco (`TriangleAlert`) and Avisos (`Bell`, with the count in the label: "Avisos (4)"), plus Sair;
+  - 48 px minimum targets, bottom safe-area padding;
+  - `accessibilityRole="tab"` and `accessibilityState={{ selected }}`.
+- **Touch targets:** at least 48 × 48 logical px for every tappable element, including chips that act as filters.
 
-**Wide web:** start with a 64 px header, 240–256 px sidebar and 24–32 px content margins. The 248 px sidebar token is a proposed midpoint. Keep main content fluid and allow a reading-friendly width on wide screens. Navigation comes from the approved prototype, not this document.
+## Elevation and depth
 
-**Mobile:** use 16 px horizontal margins, a 56–64 px header, safe areas, and a bottom navigation or collapsible menu as appropriate to the approved user flow. Use at least 48 logical px for main touch targets; web controls start at 44 px. These are design targets, not claims of tested conformance. Avoid fixed heights on text-heavy content.
+There is no blur, so depth comes from **solid layers + a lit edge + yellow light**:
 
-**Responsive behavior:** at 390 CSS px / logical viewport width, render tabular records as labeled cards without dropping fields, statuses or actions. Stack groups as space requires; permit vertical scrolling. No horizontal page scrolling. Start with a provisional web breakpoint of 768 px for table-to-card and sidebar transitions; adjust based on actual content and validate at 390 px, wider viewports and increased text size. Do not force an equivalent CSS breakpoint into native components: use available width. Sticky actions must not obscure content, navigation, keyboard or focused elements.
+| Level          | Recipe                                                                                                 | Used by                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| 0 — Canvas     | `canvas` (+ optional static violet glow behind the header)                                             | Screen background                           |
+| 1 — Card       | `glass-top`, 1 px `hairline` border, 1 px white 6 % top border                                         | Metric cards, risk cards, notice cards      |
+| 1h — Hero card | `glass-top` + primary 30 % border; value in `primary` with `textShadowColor` primary @ 35 %, radius 24 | **One per screen**: the weekly revenue card |
+| 2 — Bar        | `glass-bottom` + hairline top border                                                                   | Tab bar                                     |
+| 3 — Floating   | `glass-strong`, primary 30 % border, `overlay` backdrop                                                | Dialogs, bottom sheets, toasts              |
 
-**Customer record:** use the offline wireframe as a content inventory. The conceptual layout can emphasize customer identity/status, credit and financial information, then related details and the principal action, only where supported by the PRD or the approved reference. Preserve every original information field, action and state. Long legal names, codes and amounts must wrap or reflow without loss. Use fixture data for F04; no ERP calls or credit calculations are part of this task.
+**Shadows:** use few. On iOS, use `shadowColor` black @ 50 %, offset y 12, radius 24 for floating surfaces only. On Android, use `elevation` (black only). React Native 0.76+ accepts the `boxShadow` style on the New Architecture. If the team uses it for a soft yellow glow on the primary button, verify it on both platforms first and keep a plain fallback.
 
-## Elevation & Depth
-
-Create hierarchy with the canvas → secondary canvas → surface → interactive surface sequence. Default elevation is flat; use a subtle border or separator to organize information. Use a restrained shadow only for a genuinely floating surface (popover, modal or transient toast) where necessary. Dialogs use the overlay token and a clear visible boundary. Do not add decorative gradients, glows, glass effects or heavy shadows by default.
+**Card gradient:** a card may use the web's 160° look, `glass-top` → `glass-bottom`, through an absolutely positioned `<Svg>` behind the content. That is a nice-to-have. Plain `glass-top` is the default and is correct.
 
 ## Shapes
 
-Use 4 px for compact status labels, 8 px for fields/buttons, 12 px for grouped cards and 16 px for dialogs. Full rounding is reserved for progress tracks or genuinely circular elements. Avoid making every button a pill or enclosing every icon in a decorative square.
+| Element                                             | Radius                 |
+| --------------------------------------------------- | ---------------------- |
+| Buttons, chips, status tags, role tags, toasts      | `button`, `pill` (999) |
+| Inputs, list rows, inner tab buttons, tab-bar items | `control-v2` (14)      |
+| Banners                                             | `banner` (16)          |
+| Cards                                               | `card-compact` (20)    |
+| Dialogs, bottom sheets (top corners)                | `dialog-v2` (24)       |
 
-Icon family: Lucide, with matching outline icons on web and native. Package adoption follows the dependency approval process. Use 16 px for inline icons, 20 px for controls, 24 px for navigation and 32 px sparingly. Stroke width: 1.75–2 logical px. Icons are supporting cues; actionable icons need accessible names and adequate hit targets. Do not substitute an invented symbol for the official logo.
+Chips and status tags are pills (`rounded-pill`). The v1 `badge` key keeps 4 px for the screens not yet migrated.
 
-## Motion & Micro-interaction
+**Icons:** Lucide, 20 px in the tab bar and controls, 16 px inline. Stroke 1.8–2. `text-accent` by default, `primary` when selected. Tappable icons need an `accessibilityLabel`.
 
-Use the named motion tokens for interaction feedback (150 ms), tabs (180 ms), overlays (220 ms), toast entry (200 ms) and progress transitions (350 ms). Motion should explain a state change, not decorate the interface. Honor reduced-motion preferences on both platforms; preserve all feedback when animations are disabled. Use loading text with the visual indicator; avoid indefinite blocking or unnecessary skeleton animations. Never imply a successful operation before it actually succeeds.
+## Motion
 
-## Voice & Content Strategy
+### Principles (same as the web, adapted to touch)
 
-Product-facing copy is Brazilian Portuguese (pt-BR). Code, identifiers and repository documentation remain English. Prefer concise, specific language: say what happened, what it means and what the user can do. Avoid marketing slogans inside routine workflow screens.
+1. **Motion follows a touch or a screen change.** No idle or decorative animation. The only loops are status indicators, and they always come with text.
+2. **One curve:** `Easing.bezier(0.2, 0.8, 0.2, 1)` (`easing.standard`). Durations are the web's, read from `tokens.motion`; never write a duration in a component.
+3. **Animate only `opacity` and `transform`** (translate, scale) through Reanimated on the UI thread. Never animate `width`, `height`, margins or layout properties.
+4. **Numbers appear final.** No count-up, ever.
+5. **Never celebrate before the server confirms.** "Marcar como tratado" shows its loading state until the request succeeds.
+6. **Play the cascade once per screen or tab change**, not on every data refetch or re-render.
 
-Display monetary values in BRL with two decimal places (`R$ 35.000,00`). Accept integer cents from the data contract and format only for display (for example, 3500000 cents → R$ 35.000,00). Do not introduce floating-point storage or credit business rules. A missing amount is not zero: show an explicit unavailable state. Use pt-BR dates (dd/MM/yyyy) where appropriate; do not invent timestamps, update status or silently change date semantics.
+### Catalogue
 
-Distinguish empty data, no search results, loading and failure. Example empty result: “Nenhum cliente encontrado.” Example error: “Não foi possível carregar os clientes. Tente novamente.” Provide a retry action only when supported by the workflow. Do not expose technical traces, secrets or personal data in error messages. Examples are illustrative, not claims about the live product.
+| Name              | Trigger                               | Implementation (Reanimated 4)                                                                                                                                                                            | Timing                                            |
+| ----------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Press             | Any `Pressable`                       | `scale` 1 → 0.96 (cards: 0.98) with `withTiming` on `onPressIn`/`onPressOut`. Primary fill → `primary-pressed`. Secondary: border + text `primary`, fill `primary-tint`.                                 | `press` 200 ms, standard                          |
+| Title in          | Screen or tab change                  | `entering={titleIn}`: `Keyframe` from `{ opacity: 0, transform: [{ translateX: -12 }] }` to `{ opacity: 1, translateX: 0 }`                                                                              | `enter-title` 1000 ms, standard                   |
+| Rise (cascade)    | Screen or tab change                  | `entering={rise.delay(Math.min(i, 10) * 55)}`: `Keyframe` from `{ opacity: 0, transform: [{ translateY: 16 }, { scale: 0.985 }] }`                                                                       | `enter` 650 ms, delay `i × 55 ms`, i capped at 10 |
+| Tab switch        | Tab press                             | Active icon `translateY(-2)` + `scale(1.1)`. Fill `primary-tint` and colour `primary` change in the same frame.                                                                                          | `tab-v2` 250 ms, ease-out                         |
+| Bar grow          | First render of a progress/credit bar | `scaleX` 0 → 1 with `transformOrigin: 'left'` (Reanimated 4 supports `transformOrigin`)                                                                                                                  | `data-grow` 1100 ms, delay 300 ms                 |
+| Progress change   | The value changes                     | `scaleX` to the new ratio                                                                                                                                                                                | `progress-v2` 350 ms, standard                    |
+| Sheet / dialog in | Opening                               | `Modal` with `animationType="fade"` for the backdrop + content `Keyframe` from `{ opacity: 0, transform: [{ translateY: 24 }, { scale: 0.97 }] }`                                                        | `dialog` 300 ms, standard                         |
+| Toast in          | Feedback                              | `entering` from `{ opacity: 0, transform: [{ translateY: 16 }, { scale: 0.96 }] }`, `exiting` fade 200 ms. Announce with `AccessibilityInfo.announceForAccessibility`.                                   | `toast-v2` 350 ms                                 |
+| Sync dot          | Header / offline banner               | A halo `View` behind the 8 px dot: `scale` 1 → 1.9 and `opacity` 0.6 → 0 with `withRepeat(withTiming(...), -1)`. Green when synced, yellow when stale; the text says which.                              | `pulse` 2600 ms                                   |
+| Refresh           | Pull to refresh                       | Native `RefreshControl` with `tintColor={colors.primary}` (iOS) and `colors={[colors.primary]}` + `progressBackgroundColor={colors.surface}` (Android). Plus the text "Buscando no servidor do portal…". | Native                                            |
+| Loading           | Async content                         | Native `ActivityIndicator` (already used by `Button`) with a text label. No shimmer skeletons.                                                                                                           | Native                                            |
+| Item removed      | A notice marked as handled            | `exiting={FadeOut.duration(200)}` + `layout={LinearTransition.duration(250)}` so the list closes the gap                                                                                                 | 200 / 250 ms                                      |
 
-## States
+Rules:
 
-Keep loading, empty, request error, offline and access denied visually distinct. Use a descriptive title or label with text and a semantic cue. Preserve accessible names and announcements where appropriate. Show recovery actions only when supplied by an approved flow.
+- Define the keyframes once, in a shared module (`src/shared/motion.ts`), together with the durations read from `tokens.motion`.
+- Components import `rise`, `titleIn`, `press` and the rest, and never redefine curves or durations.
 
-- **Offline.** Show an explicit no-connection message such as “Sem conexão”. Use a persistent neutral or warning presentation with a readable label. For the manager app (US-016), retain the last loaded numbers and show their fetch time when those values are supplied. An unavailable snapshot is distinct from zero or a successful refresh. Fixtures represent each state in F04.
-- **Permission denied.** Use an explicit access message such as “Você não tem acesso a esta página” when appropriate for the portal. In the manager context, explain that access is limited to management when the supplied state indicates that restriction. Suppress protected content and restricted actions for the denied presentation. The caller supplies authorization state.
-- **Loading, empty and error.** Keep labels meaningful and preserve relevant context. Provide a retry action only when supported, and avoid displaying invented timestamps or data.
+### Not on mobile
 
-## Components
+- Ambient canvas, aurora drift, lightning, sparks.
+- The truck transition: use the native stack transition.
+- Spotlight, tilt, magnetic, parallax, typewriter, conic border, gradient-text shimmer: there is no `MaskedView` dependency, and it is not needed.
+- Brand shimmer: the wordmark is solid.
+- Pointer-only hover states.
 
-All component contracts must be reusable on web and mobile using shared semantic tokens. APIs may differ by platform; behavior and meaning should not. The ADR must compare options, explain library choices and document dependency impact. The following is the minimum F04 catalogue.
+### Reduced motion
 
-| Component             | Visual and behavioral contract                                                                                                                                                                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Button                | Solid yellow for primary, purple for secondary (outline if needed), text/outline for tertiary. Support default, hover where available, pressed, focus, disabled and loading. Preserve accessible name and prevent duplicate actions during pending submission when applicable. |
-| Input                 | Persistent visible label, purple surface, control-border, yellow focus, explicit helper/error text and semantic error outline. Placeholder is not a label. Support disabled and read-only where needed.                                                                        |
-| Card                  | Group related content on a purple surface. Noninteractive by default; interactive variant exposes role, focus, visible boundary and action.                                                                                                                                    |
-| Responsive table/list | Semantic table on web with headers, numeric alignment, status and actions. At 390 px, labeled cards retain the same data and action availability. Avoid relying solely on row color or hover.                                                                                  |
-| Status badge          | Compact label and optional meaningful icon; map explicit domain states using the table below. Do not infer a new status from the visual design.                                                                                                                                |
-| Alert/banner          | Attention, error and neutral variants; success may be used for feedback. Use a 3 px semantic accent, icon, clear title and useful description. Persistent critical messages remain visible.                                                                                    |
-| Modal/dialog          | Clear title, description, cancel/confirm actions where applicable, sensible initial focus. On web trap focus and restore it after close; support Escape when appropriate. Native equivalent supports screen reader and system back behavior.                                   |
-| Toast                 | Brief nonblocking feedback; success/error semantics, accessible announcements and dismissal. Critical or actionable errors must not exist only in a transient toast.                                                                                                           |
-| Tabs                  | Selected item with text and underline/marker, not color alone. Use proper tab semantics, focus and keyboard interaction on web; provide accessible selection on mobile.                                                                                                        |
-| Loading               | Labeled spinner or skeleton matching content geometry; do not fabricate loaded values. Distinguish loading from empty and failure.                                                                                                                                             |
-| Credit/value box      | Credit label, formatted amount, visible percentage and limit label, yellow progress fill on purple track. Receive data as props; clamp visual bar only for rendering and never hide an actual over-limit value. For missing data show unavailable; do not calculate policy.    |
-| Status timeline       | Chronological or reverse chronological according to approved wireframe, with explicit labels and timestamps. Never invent events or communicate state only through the dot color.                                                                                              |
-| Mobile action bar     | Total and one principal action, with safe area and adequate target size; fixed/sticky only where specified. Reserve content padding and avoid covering focus or keyboard.                                                                                                      |
-| Header and navigation | Shared identity and selected state, accessible labels, mobile menu and desktop sidebar. Only approved routes and permissions; no new business logic.                                                                                                                           |
-| Empty/error states    | Explain the state and next action when applicable. Avoid excessive illustration; keep navigation and relevant filters usable.                                                                                                                                                  |
+- **Follow the OS setting.** Read `useReducedMotion()` from Reanimated. Pass `.reduceMotion(ReduceMotion.System)` explicitly on every layout animation, so the intent is visible in code.
+- When reduced motion is on:
+  - entrances render in place, with no delay;
+  - the sync halo is static and the text stays;
+  - press feedback keeps the colour change and drops the scale;
+  - the bar grow is skipped.
+- No information or feedback may depend on motion.
+- The web prototype's "always on" demo override does **not** apply to the app.
 
-### Domain status mapping
+### Performance
 
-| Domain     | Display label (pt-BR) | Semantic variant |
-| ---------- | --------------------- | ---------------- |
-| Customer   | Ativo                 | success          |
-| Customer   | Bloqueado             | error            |
-| Customer   | Inativo               | neutral          |
-| Order      | Rascunho              | neutral          |
-| Order      | Enviando              | info             |
-| Order      | Enviado ao ERP        | success          |
-| Order      | Erro de envio         | error            |
-| Order      | Bloqueado por crédito | warning          |
-| Receivable | Pago                  | success          |
-| Receivable | Em aberto             | neutral          |
-| Receivable | Vencido               | warning          |
+- All animated styles run through `useAnimatedStyle` or layout animations on the UI thread. No `Animated` from `react-native` alongside them.
+- Cap the cascade at 10 items. Long lists (`FlatList`) animate only the first screenful.
+- No continuously running animation except the sync halo (one small view).
+- The React Compiler is enabled (`experiments.reactCompiler`): keep animation worklets pure.
 
-The receivable mapping is a proposed visual extension of the existing ERP states; it does not add a new backend requirement. Map to existing domain identifiers rather than deriving status from a display string. Use separate semantics for customer blocking, transmission errors and credit restrictions even when some colors are shared.
+## Components (mobile contracts)
 
-### Cross-platform implementation and verification
+The v1 component contracts apply. These are the v2 changes, mapped to the existing files in `src/shared/components`.
 
-Keep the same semantic names and values in React and React Native/Expo. Adapt units, typography loading, safe areas and accessibility APIs to the platform. Do not assume that a browser component works in native. Prefer a single token source or a documented synchronization/check strategy if repositories cannot share a package. Preserve boilerplate Tailwind. Document any new dependency and rationale in the ADR before adopting it.
+| Component               | File today               | v2 contract                                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Button                  | `button.tsx`             | Radius `button` (pill) instead of `control`. Keep `min-h-12`. Add the 0.96 press scale with Reanimated. Secondary pressed state: `primary-tint` fill + `primary` border and text. Ghost: `text-accent`, pressed `primary`. Disabled stays `opacity-50` + `accessibilityState.disabled`. Loading keeps the `ActivityIndicator`. |
+| Input                   | `workspace-controls.tsx` | Radius `control-v2`, `canvas-secondary` fill, `control-border`, `focus` border plus a `primary-ring` ring on focus. Error text below, error border + `error-surface`.                                                                                                                                                          |
+| Card                    | `workspace-records.tsx`  | Radius `card-compact`, `glass-top` fill, hairline border + white 6 % top edge, 16 px padding. The interactive variant uses `control-border` and the 0.98 press scale, and announces itself as a button.                                                                                                                        |
+| Hero card (new variant) | `workspace-records.tsx`  | Weekly revenue: label in `caption`, value in `financial-display-v2`, `primary` with a text glow, delta line ("▲ 3,2 % vs semana anterior (R$ …)"), primary 30 % border. Only one per screen.                                                                                                                                   |
+| Credit / progress card  | `CreditLimitCard`        | 10 px track in `progress-track`, `primary` fill with the bar-grow entrance, real over-limit amount printed, percentage + limit label.                                                                                                                                                                                          |
+| Chip / status badge     | `workspace-controls.tsx` | Pill, `chip` (Inter 600, 12 px), semantic surface + text from the v1 mapping. Add `Aguardando financeiro` (warning) and `Cancelado` (neutral) when the data contract supplies them.                                                                                                                                            |
+| Banner / alert          | `Alert`                  | Radius `banner`, 1 px currentColor border, semantic surface. Offline: warning surface + "Sem conexão. Mostrando os últimos números, buscados em dd/MM/yyyy HH:mm." Denied: "O app é só para a gerência comercial."                                                                                                             |
+| Tabs / tab bar          | `Tabs`                   | `glass-bottom` bar, items 48 px, active = `primary-tint` fill + `primary` icon and label + icon lift. Inactive = `text-secondary`. Never colour alone: the selected state is also exposed to accessibility.                                                                                                                    |
+| Dialog / sheet          | `Modal`                  | Radius `dialog-v2`, `glass-strong`, primary 30 % border, `overlay` backdrop, the sheet-in motion, initial focus on the title, Android back closes it.                                                                                                                                                                          |
+| Toast                   | `Toast`                  | Pill, `glass-strong`, solid `primary` border, above the tab bar and the safe area, announced. Errors that need action stay on screen as a banner.                                                                                                                                                                              |
+| Timeline                | `Timeline`               | Lavender 2 px line. The latest dot is `primary`, the others hollow lavender. Labels and timestamps carry the meaning.                                                                                                                                                                                                          |
+| Mobile action bar       | `MobileActionBar`        | `glass-strong`, primary 30 % top border, safe-area padding, one primary action.                                                                                                                                                                                                                                                |
+| Header (new)            | screen level             | Greeting + real fetch time, `display-mobile` title, hairline divider, optional static violet glow.                                                                                                                                                                                                                             |
+| Role avatar (new)       | shared                   | Circle filled with the role colour and `canvas` initials, next to the role name.                                                                                                                                                                                                                                               |
 
-For F04, inspect the PRD and offline wireframe, compare libraries, record ADR, implement base components and layout, redesign only the customer record, and verify portal and app. Maintain a local component catalogue if approved; do not add a production route solely for demonstration. Follow repository SDD/TDD gates and acceptance criteria.
+**Prototype parity.** The prototype's app uses a literal amber border (`#c77700`) on the "N aviso(s) pedem ação" card. In the app, use `warning-surface` + a `warning` border. The rest of the prototype app screens map one to one onto the table above.
 
-Before presenting implementation as complete, capture actual screenshots at 390 px and wide desktop; check all wireframe fields against an inventory; test long names, large values, error, empty, loading and all status variants. Check actual foreground/background pairs, focus visibility, keyboard and screen-reader interaction, touch targets, text scaling and reduced motion. Run repository checks and CI. Use Impeccable for visual critique when installed; it does not override the PRD, OpenSpec, AGENTS.md or approved tokens. Record what could not be tested instead of asserting compliance.
+## Token coupling with the web (read before editing tokens.json)
 
-### Stakeholder review record
+Mobile owns the canonical `src/styles/tokens.json`. The web pins a mobile commit and projects it with `scripts/sync-design-tokens.mjs`. The v2 roles were added as new keys by the `midnight-radiance-2-tokens` change (MW-07, pull request #7). Consequences:
 
-| Item                         | Current state                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Visual direction             | Midnight Radiance and `#FFD800` approved internally by the squad and manager. Confirmation recorded on 2026-11-28                   |
-| Alternative                  | Lavender light direction and other yellow variants explored in the catalogue; no second theme required                              |
-| Typography and icon library  | Manrope, Inter and Lucide integrated. Fonts rendered in Chromium and Expo Web.                                                      |
-| Design-system library/ADR    | ADR 0001 accepted and implemented. Mobile owns the canonical tokens. The web release pin is pending.                                |
-| Customer wireframe inventory | Team-edition HTML reviewed in the approved visual proposal. The PRD comparison records the source gaps.                             |
-| Contrast                     | Sampled record pairs measured 7.27:1 to 13.74:1. Full component and assistive-technology evaluation remains open.                   |
-| Proposal review              | Requester approval and forwarding for validation reported on 2026-11-29. Feedback pending. Client receipt and approval unconfirmed. |
-| Implementation / CI          | Variant REFACTOR complete. Local evidence recorded. Remote CI and merge pending.                                                    |
+- **Never change an existing key's value.** The web picks the change up on its next sync. A v2 value that differs takes a `-v2` key (web ADR 0004), as `card-v2` and `section-title-v2` do.
+- **Motion values stay strings** (`"650ms"`). Convert them once in `src/shared/motion.ts` (`parseInt`), not in each component. Curves are `{easing.*}` references; resolve them there too.
+- **Where mobile departs from the web, and why:**
+  - `financial-display-v2` is a CSS `clamp()`; the app uses 26 / 32, the size the web renders at phone widths.
+  - `label-v2` (550) and `chip` (650) use weights the app does not load; the app uses 500 and 600.
+  - Glass colours are drawn without blur: over the plain `canvas` they look the same.
+  - The web `stagger-step` (55 ms) has no token yet; the cascade uses 55 ms until the adoption task adds it.
+- A token change is a normal task (spec, TDD, PR). It is not part of this document.
 
-When the proposal is sent, record the actual date, channel, version, reviewer/role, feedback and resulting decisions. If feedback has not been received, record that honestly. Never fabricate an approval or a delivery event.
+## Native configuration to review
+
+These are outside the token file and need a new native build (`AGENTS.md`):
+
+- `app.json`:
+  - `splash.backgroundColor` is `#F5F5F5`;
+  - `android.adaptiveIcon.backgroundColor` is `#FFFFFF`;
+  - `userInterfaceStyle` is `automatic`.
+
+  With a dark-only theme, this can show a light splash before the purple app (`SystemUI.setBackgroundColorAsync(colors.canvas)` already covers the gap after the splash). Recommended values: `canvas` `#15072B` for both backgrounds and `"dark"` for the interface style.
+
+- Status bar: light content on `canvas`.
+
+## Verification before calling it done
+
+- Test on a real Android and iOS device or simulator, at default and largest font size, with reduced motion off and on.
+- With reduced motion on, every screen must show the same information.
+- **Screen readers:**
+  - TalkBack and VoiceOver read the header time, the chips, the selected tab, the toasts and the offline banner;
+  - focus order follows the visual order;
+  - dialogs trap and return focus.
+- **States:** loading, empty, error, offline (with snapshot), denied, plus long customer names, large BRL values and 4+ notices.
+- **Performance:** no dropped frames during the cascade on a mid-range Android device (use the performance monitor).
+- `pnpm verify`. `pnpm build` + `pnpm run doctor` when fonts, dependencies or `app.json` change.
+- Record what was not tested.
+
+## Review record
+
+| Item                                  | State                                                                                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Midnight Radiance 2 (web `DESIGN.md`) | Approved by Matheus (manager) on 2026-12-05, web PR #13 and web ADR 0003                                                        |
+| This mobile edition                   | Written 2026-12-04 by Thiago; aligned with the approved values and tokens on 2026-12-07 in pull request #6, reviewed by Matheus |
+| Client review (Sofia B.)              | Pending                                                                                                                         |
+| New fonts (Bricolage, Inter 700/800)  | Pending dependency approval and an ADR                                                                                          |
+| Blur / linear gradient / haptics      | Not adopted. Solid colours + `react-native-svg` cover the design.                                                               |
+| `app.json` splash and icon colours    | Recommended change, needs a native build                                                                                        |
+| Reduced motion                        | Follows the OS (PM decision)                                                                                                    |
 
 ## Do's and Don'ts
 
 **Do**
 
-- Read this file before designing UI; follow approved requirements and reuse components.
-- Use purple surface hierarchy and reserve yellow for high-priority emphasis; distinguish links, controls and status by more than color.
-- Use visible labels, readable contrast, consistent alignment, tabular numbers and meaningful whitespace.
-- Render and critique actual interfaces before claiming visual quality. Use real product references for principles, not copying.
-- Preserve all wireframe content at 390 px and desktop. Keep web and native tokens consistent.
-- Document changes to approved tokens and components, update both platforms, and record stakeholder decisions.
+- Keep the app calm: static light, one hero number, yellow only on what is live or selected.
+- Use the glass tokens over the plain `canvas` instead of adding a blur library.
+- Animate on the UI thread with Reanimated, once per screen change, with the shared curve.
+- Pair every status colour and loop with text. Expose the selected state to accessibility.
+- Show the real fetch time, keep the offline snapshot, and label it.
 
 **Don't**
 
-- Turn every value into a separate oversized card, use decorative icon containers everywhere or add competing primary buttons.
-- Use yellow on white, white on yellow, or subtle purple-on-purple borders as the only required interactive cue.
-- Add unnecessary gradients, glassmorphism, neon glows, decorative animation or invented logo assets.
-- Hide fields, statuses or actions to make a layout look cleaner. Do not invent menu routes, customer data or ERP behavior.
-- Install packages, redesign unrelated screens or connect APIs outside the approved task scope.
-- Claim accessibility, responsive behavior, stakeholder approval or CI success without evidence.
+- Port the web atmosphere (canvas, lightning, truck, tilt, spotlight) to the phone.
+- Animate numbers, layout properties, or anything while the user is reading a list.
+- Put literal hex colours in components (R6). Add a token.
+- Add blur, gradient, haptics or font packages without the dependency process.
+- Use the hairline as the only boundary of something tappable.
+- Claim approval, accessibility conformance or performance without evidence.

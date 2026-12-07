@@ -44,6 +44,6 @@ PRD section 10 assigns the visual system to the team. The existing boilerplates 
 
 ## References
 
-- [Approved visual contracts](../../DESIGN.md) and [manager-workspace proposal](../../openspec/changes/manager-workspace/proposal.md).
+- [Approved visual contracts, now the legacy v1 record](../design/midnight-radiance-v1-legacy.md) and [manager-workspace proposal](../../openspec/changes/manager-workspace/proposal.md).
 - [Companion web ADR location](https://github.com/citi-onboarding/PTA-Squad-Matheus-Lins-web/blob/main/docs/adr/0001-midnight-radiance.md), available after the companion PR merges.
 - [Radix accessibility](https://www.radix-ui.com/primitives/docs/overview/accessibility), [Tailwind theme variables](https://tailwindcss.com/docs/theme), [NativeWind](https://www.nativewind.dev/docs/getting-started/installation) and [Lucide packages](https://lucide.dev/packages).
