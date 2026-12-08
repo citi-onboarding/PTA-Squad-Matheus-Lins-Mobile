@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
+import { useSession } from "@/providers";
 import { type IndicatorSnapshot, indicatorSnapshot } from "@/services/storage";
 
 import { indicatorsService } from "../services/indicators-service";
@@ -23,16 +24,17 @@ export function useWeeklyIndicators() {
     phase: "loading",
     problem: null,
   });
-  const mounted = useRef(true);
+  const { sessionGeneration } = useSession();
 
   const fetchNumbers = useCallback(async () => {
+    const startedIn = sessionGeneration();
     try {
       const numbers = {
         ...(await indicatorsService.fetchWeeklyIndicators()),
         fetchedAt: new Date().toISOString(),
       };
-      // A view closed by Sair must not store numbers after the session ended.
-      if (!mounted.current) return;
+      // Numbers that arrive after the session began to end are never stored.
+      if (sessionGeneration() !== startedIn) return;
       await indicatorSnapshot.set(numbers);
       setState({ numbers, phase: "idle", problem: null });
     } catch (error) {
@@ -42,17 +44,13 @@ export function useWeeklyIndicators() {
         problem: problemOf(error),
       }));
     }
-  }, []);
+  }, [sessionGeneration]);
 
   useEffect(() => {
-    mounted.current = true;
     void indicatorSnapshot.get().then((numbers) => {
       if (numbers) setState((current) => ({ ...current, numbers }));
       return fetchNumbers();
     });
-    return () => {
-      mounted.current = false;
-    };
   }, [fetchNumbers]);
 
   const refresh = useCallback(() => {

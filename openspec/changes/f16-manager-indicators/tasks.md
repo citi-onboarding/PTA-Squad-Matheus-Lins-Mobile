@@ -131,5 +131,13 @@ Red evidence (2026-12-08):
 - `home-screen.test.tsx` "is a button named Clientes em risco, without its numbers": fails on `getByRole("button", { name: "Clientes em risco" })`; the card's name is its whole content.
 - `manager-auth/__tests__/web-document.test.tsx` "paints the page in canvas before the first view": renders `src/app/+html.tsx` (the server document context is empty outside the server) and fails on `expect(paintsCanvas(html) || paintsCanvas(body)).toBe(true)`.
 - The three files together: 4 failed, 31 passed; `eslint` on them is clean.
-- [ ] 7.3 Green.
+- [x] 7.3 Green.
+
+Green evidence (2026-12-08):
+
+- `session-provider.tsx`: a session generation, raised at the start of `endLocally` before anything is deleted and exposed as `sessionGeneration()`. `use-weekly-indicators.ts` reads it when a fetch starts and stores the numbers only if it has not changed; the `mounted` guard is gone, since the session, not the view, decides.
+- `indicator-snapshot.ts` and `.web.ts`: a read the keystore or the browser refuses returns no snapshot, as a corrupt value already did.
+- `GlassCard` gains `label`, used as `accessibilityLabel`; Início passes "Clientes em risco".
+- `+html.tsx`: `bg-canvas` on `<html>`, joined with any class the server sends. A first version set it on `<body>` and replaced the server's body class, which `test/__tests__/root-document.test.tsx` caught ("applies server attributes").
+- The four Red tests pass; `pnpm exec jest --maxWorkers=1`: 25 suites and 211 tests pass; `pnpm typecheck` and `pnpm lint` clean.
 - [ ] 7.4 Refactor, rerun the gates, and update the change summary.

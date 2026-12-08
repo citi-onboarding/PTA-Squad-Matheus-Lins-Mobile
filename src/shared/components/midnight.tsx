@@ -62,17 +62,20 @@ export const GLASS_SURFACE =
 
 const GLASS = `gap-2 ${GLASS_SURFACE}`;
 
-/** A glass card; with `onActivate` it is a button (MH-03). */
+/** A glass card; with `onActivate` it is a button named `label` (MH-03). */
 export function GlassCard({
   index,
   children,
   onActivate,
+  label,
   hint,
 }: {
   /** Position in the entrance cascade. */
   index: number;
   children: ReactNode;
   onActivate?: () => void;
+  /** The button's name for screen readers, instead of its whole content. */
+  label?: string;
   hint?: string;
 }) {
   return (
@@ -80,6 +83,7 @@ export function GlassCard({
       {onActivate ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={label}
           accessibilityHint={hint}
           onPress={onActivate}
           className={`min-h-12 active:bg-surface-interactive ${GLASS}`}

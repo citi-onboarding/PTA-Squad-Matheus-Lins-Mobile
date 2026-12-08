@@ -154,6 +154,7 @@ function Indicators({ numbers }: { numbers: IndicatorSnapshot | null }) {
       </GlassCard>
       <GlassCard
         index={2}
+        label={cards.risk}
         hint={HOME_COPY.openRisk}
         onActivate={() => router.navigate("/risk")}
       >
