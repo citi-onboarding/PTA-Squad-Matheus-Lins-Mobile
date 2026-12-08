@@ -129,7 +129,7 @@ Red evidence (2026-12-08):
 - `home-navigation.test.tsx` "stores nothing from a fetch the portal answers after Sair": the fake keystore finishes the deletion, the portal answers, and only then the view closes. It fails on `expect(indicatorSnapshot.get()).resolves.toBeNull()`, received the full snapshot (`overdueCount: 7`, `risk: { high: 3, medium: 9 }`), which reproduces the review's finding 1. A first version pressed Atualizar and Sair together and failed on overlapping `act` scopes instead; it now uses the initial fetch as the running one.
 - `home-screen.test.tsx` "fetches the numbers when the stored ones cannot be read": the fake keystore rejects the snapshot read. It fails on `findByText("R$ 12.345,67")`; the view stays on "Buscando os números…" and the rejection goes unhandled.
 - `home-screen.test.tsx` "is a button named Clientes em risco, without its numbers": fails on `getByRole("button", { name: "Clientes em risco" })`; the card's name is its whole content.
-- `manager-auth/__tests__/web-document.test.tsx` "paints the page in canvas before the first view": renders `src/app/+html.tsx` (the server document context is empty outside the server) and fails on `expect(paintsCanvas(html) || paintsCanvas(body)).toBe(true)`.
+- `manager-auth/__tests__/web-document.test.tsx` "paints the page in canvas before the first view" (moved in Refactor, see 7.4): renders `src/app/+html.tsx` (the server document context is empty outside the server) and fails on `expect(paintsCanvas(html) || paintsCanvas(body)).toBe(true)`.
 - The three files together: 4 failed, 31 passed; `eslint` on them is clean.
 - [x] 7.3 Green.
 
@@ -141,3 +141,9 @@ Green evidence (2026-12-08):
 - `+html.tsx`: `bg-canvas` on `<html>`, joined with any class the server sends. A first version set it on `<body>` and replaced the server's body class, which `test/__tests__/root-document.test.tsx` caught ("applies server attributes").
 - The four Red tests pass; `pnpm exec jest --maxWorkers=1`: 25 suites and 211 tests pass; `pnpm typecheck` and `pnpm lint` clean.
 - [ ] 7.4 Refactor, rerun the gates, and update the change summary.
+
+Refactor evidence (2026-12-08), behaviour unchanged:
+
+- The MA-11 "Dark page on web" test moved from `src/features/manager-auth/__tests__/web-document.test.tsx` into `test/__tests__/root-document.test.tsx`, next to the other `+html.tsx` tests, so no feature imports `src/app`. It now asserts the server-rendered markup (`<html … class="bg-canvas"`), like its neighbours.
+- Mutation check: without `bg-canvas` in `+html.tsx` the moved test fails (1 failed, 3 passed); restored, 4 of 4 pass.
+- `pnpm exec jest --maxWorkers=1`: 24 suites and 211 tests pass; `pnpm typecheck` and `pnpm lint` clean.

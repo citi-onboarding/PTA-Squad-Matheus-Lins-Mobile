@@ -48,4 +48,10 @@ describe("RootDocument (web)", () => {
     expect(html).toMatch(/<html[^>]*dir="ltr"/);
     expect(html).toMatch(/<body[^>]*class="server-body"/);
   });
+
+  // manager-auth MA-11, scenario "Dark page on web": the browser's default
+  // white never shows while the fonts and the app load.
+  it("paints the page in canvas before the first view", () => {
+    expect(render()).toMatch(/<html[^>]*class="bg-canvas"/);
+  });
 });
