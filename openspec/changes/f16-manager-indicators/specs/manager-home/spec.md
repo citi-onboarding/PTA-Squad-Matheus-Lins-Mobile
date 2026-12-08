@@ -20,7 +20,8 @@ avisos aparecerão aqui em breve." Sair SHALL sign the manager out as defined by
 the `manager-auth` capability. Each tab SHALL expose an accessible name and its
 selected state, with the tab role on Android and web and the button role on
 iOS, where the platform tab role is unreliable. The "Clientes em risco" card
-on the home view SHALL expose the button role and SHALL open Risco.
+on the home view SHALL expose the button role with "Clientes em risco" as its
+accessible name, whatever numbers it shows, and SHALL open Risco.
 
 #### Scenario: Início after sign-in
 
@@ -37,6 +38,12 @@ on the home view SHALL expose the button role and SHALL open Risco.
 
 - **WHEN** the manager taps the "Clientes em risco" card on the home view
 - **THEN** Risco opens and is reported as selected
+
+#### Scenario: At-risk card name for screen readers
+
+- **WHEN** the home view shows 12 customers at risk, 3 high and 9 medium
+- **THEN** the "Clientes em risco" card is exposed as a button named
+  "Clientes em risco", without the numbers in its name
 
 #### Scenario: Open Avisos
 
@@ -192,7 +199,8 @@ After each successful fetch, the app SHALL store on the device the home
 numbers and the time they were fetched, and nothing else: no customer name or
 list. When a fetch fails, the home view SHALL keep showing the last numbers
 with a banner. A fetch succeeds only when all three indicator requests
-succeed.
+succeed. When the stored numbers cannot be read from the device, the app SHALL
+treat them as absent and fetch the numbers as usual.
 
 - No connection: "Sem conexão. Mostrando os últimos números, buscados em
   dd/MM/yyyy HH:mm."
@@ -240,6 +248,13 @@ succeed.
 - **THEN** the stored numbers are kept unchanged and the failure banner is
   shown
 
+#### Scenario: Stored numbers cannot be read
+
+- **WHEN** reading the stored numbers fails on the device and the portal API
+  answers
+- **THEN** the fetched numbers are shown and the view does not stay on
+  "Buscando os números…"
+
 #### Scenario: Only numbers are stored
 
 - **WHEN** a fetch succeeds
@@ -250,11 +265,18 @@ succeed.
 ### Requirement: MH-08 Stored numbers end with the session
 
 The stored numbers MUST be deleted whenever the session ends: when the
-manager selects Sair, and when the portal answers 401.
+manager selects Sair, and when the portal answers 401. Numbers from a fetch
+that was still running when the session ended MUST NOT be stored.
 
 #### Scenario: Sair deletes the numbers
 
 - **WHEN** numbers are stored and the manager selects Sair
+- **THEN** sign-in opens and no numbers remain stored
+
+#### Scenario: Sair during a fetch
+
+- **WHEN** the manager selects Sair while the home numbers are being fetched,
+  and the portal answers after the session ended
 - **THEN** sign-in opens and no numbers remain stored
 
 #### Scenario: 401 deletes the numbers
@@ -271,8 +293,9 @@ manager selects Sair, and when the portal answers 401.
 ### Requirement: MH-09 Midnight Radiance 2 presentation
 
 Signed-in content SHALL follow Midnight Radiance 2 mobile (`DESIGN.md`). Entry
-animations SHALL play once per screen or tab change, never on a refresh, and
-SHALL animate only opacity and transform. When the operating system asks for
+animations SHALL play once per screen or tab change and SHALL animate only
+opacity and transform. A refresh SHALL NOT replay them for items already shown;
+an item that first appears after a refresh MAY enter with the same animation. When the operating system asks for
 reduced motion, every screen SHALL show the same information without
 animation. Text SHALL scale with the system font size and MUST NOT be clipped
 at the largest size. Amounts and counts SHALL use tabular figures. TalkBack and

@@ -17,6 +17,11 @@ at the largest size.
 - **THEN** the splash and the Android adaptive icon background are `#15072B`,
   the interface style is dark, and the status bar content is light
 
+#### Scenario: Dark page on web
+
+- **WHEN** the app opens in a browser, before the first view has rendered
+- **THEN** the page background is `#15072B`, not the browser's default white
+
 #### Scenario: Reduced motion on sign-in
 
 - **WHEN** reduced motion is on and sign-in opens

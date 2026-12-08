@@ -4,13 +4,16 @@ import {
   networkFailure,
   problemResponse,
 } from "@test/mocks/auth";
-import { mockFetch } from "@test/mocks/http";
+import { jsonResponse, mockFetch } from "@test/mocks/http";
 import {
   CHURN_RISKS_PATH,
   OVERDUE_CUSTOMERS_PATH,
   WEEKLY_REVENUE_PATH,
+  deferred,
   serveApi,
+  weeklyRevenue,
 } from "@test/mocks/indicators";
+import { secureStoreModule } from "@test/mocks/secure-store";
 import {
   ROUTE_TEST_TIMEOUT_MS,
   fireEvent,
@@ -120,6 +123,36 @@ describe("stored numbers end with the session (MH-08)", () => {
       await screen.findByRole("button", { name: "Entrar" }),
     ).toBeOnTheScreen();
     await expect(indicatorSnapshot.get()).resolves.toBeNull();
+  });
+
+  // Scenario "Sair during a fetch". The portal answers right after the device
+  // deleted the stored data and before the home view closes, so only the
+  // session ending can stop the numbers from being stored again.
+  it("stores nothing from a fetch the portal answers after Sair", async () => {
+    const answer = deferred();
+    serveApi(fetchMock, { [WEEKLY_REVENUE_PATH]: () => answer.promise });
+    await renderAppSignedIn(fetchMock);
+    await screen.findByText("Buscando os números…");
+
+    const deleteNow = secureStoreModule.deleteItemAsync.getMockImplementation();
+    secureStoreModule.deleteItemAsync.mockImplementation(async (key) => {
+      await deleteNow?.(key);
+      answer.release(jsonResponse(weeklyRevenue()));
+      // Long enough for the three reads to settle before the view closes.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    try {
+      await fireEvent.press(tab("Sair"));
+
+      expect(
+        await screen.findByRole("button", { name: "Entrar" }),
+      ).toBeOnTheScreen();
+      await expect(indicatorSnapshot.get()).resolves.toBeNull();
+    } finally {
+      if (deleteNow) {
+        secureStoreModule.deleteItemAsync.mockImplementation(deleteNow);
+      }
+    }
   });
 
   it("deletes the numbers and opens sign-in when a read gets 401", async () => {

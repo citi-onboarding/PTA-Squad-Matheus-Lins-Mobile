@@ -17,7 +17,7 @@ import {
   serveApi,
   weeklyRevenue,
 } from "@test/mocks/indicators";
-import { secureStoreItems } from "@test/mocks/secure-store";
+import { secureStoreItems, secureStoreModule } from "@test/mocks/secure-store";
 import { act, fireEvent, renderWithProviders, screen } from "@test/render";
 import { hostNodes } from "@test/tree";
 import { StyleSheet } from "react-native";
@@ -379,6 +379,36 @@ describe("last numbers without a connection (MH-07)", () => {
     });
     const everything = [...secureStoreItems.values()].join(" ");
     expect(everything).not.toMatch(/Cliente|Construtora|Patrícia/);
+  });
+
+  // Scenario "Stored numbers cannot be read": the device keystore can fail,
+  // for example after Android invalidates its key.
+  it("fetches the numbers when the stored ones cannot be read", async () => {
+    const readNow = secureStoreModule.getItemAsync.getMockImplementation();
+    secureStoreModule.getItemAsync.mockImplementation(async (key) => {
+      if (key.includes("indicator-snapshot")) throw new Error("Keystore lost");
+      return (await readNow?.(key)) ?? null;
+    });
+    try {
+      await renderHome();
+
+      expect(await screen.findByText("R$ 12.345,67")).toBeOnTheScreen();
+      expect(screen.queryByText("Buscando os números…")).not.toBeOnTheScreen();
+    } finally {
+      if (readNow) secureStoreModule.getItemAsync.mockImplementation(readNow);
+    }
+  });
+});
+
+describe("at-risk card (MH-03)", () => {
+  // Scenario "At-risk card name for screen readers".
+  it("is a button named Clientes em risco, without its numbers", async () => {
+    await renderHome();
+    await screen.findByText("R$ 12.345,67");
+
+    expect(
+      screen.getByRole("button", { name: "Clientes em risco" }),
+    ).toBeOnTheScreen();
   });
 });
 

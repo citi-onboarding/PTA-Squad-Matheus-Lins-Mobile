@@ -75,7 +75,7 @@ Evidence for 5.1 and 5.2 (2026-12-08, after the section 6 fix):
 - `pnpm test:coverage`: the default run died with "process out of memory" on this machine (under 1 GB of free RAM); `pnpm test:coverage --maxWorkers=1` passes 207 of 207 with 95.68 % statements, 91.78 % branches, 93.95 % functions, 97.16 % lines.
 - `pnpm build`: exit 0; Android (4026 modules), iOS (4030), and web (3617) bundled and exported to `dist`.
 - `pnpm run doctor`: 20 of 20 checks pass.
-- [x] 5.3 Verify by hand on the Android emulator and on web at two widths: manager numbers, Risco, the at-risk card, refresh, airplane mode with and without a snapshot, Sair, seller refused; default and largest font size; reduced motion on; TalkBack; dark splash; long names and large values. Record what was not tested.
+- [ ] 5.3 Verify by hand on the Android emulator and on web at two widths: manager numbers, Risco, the at-risk card, refresh, airplane mode with and without a snapshot, Sair, seller refused; default and largest font size; reduced motion on; TalkBack; dark splash; long names and large values. Record what was not tested.
 
 Evidence for 5.3, iOS (2026-12-07):
 
@@ -116,3 +116,20 @@ Refactor and manual check (2026-12-08):
 
 - Refactor not needed: three class changes in one element, no duplication, same pattern as the rest of the screen. Agreed with the developer.
 - Web rebuilt with `pnpm exec expo export --platform web` and served: at 360, 393, and 440 the band stays at the top right of every item and long names ("Serviços Elétricos Gravatá Ltda", "Materiais Guararapes Ltda" at 360) wrap beside it (`web-11` to `web-13`).
+
+## 7. Review fixes (2026-12-08)
+
+The branch review found six issues. 5.3 stays open: Android, TalkBack, and the dark splash were not checked by hand (iPhone and web only); the pull request declares them as pending.
+
+- [x] 7.1 Update the specifications: MH-03 names the at-risk card "Clientes em risco"; MH-07 treats unreadable stored numbers as absent; MH-08 forbids storing numbers from a fetch that ends after the session; MH-09 lets items that first appear after a refresh enter with the animation (design D6); MA-11 adds the dark page on web.
+- [x] 7.2 Red: tests for "Sair during a fetch", "Stored numbers cannot be read", "At-risk card name for screen readers", and "Dark page on web".
+
+Red evidence (2026-12-08):
+
+- `home-navigation.test.tsx` "stores nothing from a fetch the portal answers after Sair": the fake keystore finishes the deletion, the portal answers, and only then the view closes. It fails on `expect(indicatorSnapshot.get()).resolves.toBeNull()`, received the full snapshot (`overdueCount: 7`, `risk: { high: 3, medium: 9 }`), which reproduces the review's finding 1. A first version pressed Atualizar and Sair together and failed on overlapping `act` scopes instead; it now uses the initial fetch as the running one.
+- `home-screen.test.tsx` "fetches the numbers when the stored ones cannot be read": the fake keystore rejects the snapshot read. It fails on `findByText("R$ 12.345,67")`; the view stays on "Buscando os números…" and the rejection goes unhandled.
+- `home-screen.test.tsx` "is a button named Clientes em risco, without its numbers": fails on `getByRole("button", { name: "Clientes em risco" })`; the card's name is its whole content.
+- `manager-auth/__tests__/web-document.test.tsx` "paints the page in canvas before the first view": renders `src/app/+html.tsx` (the server document context is empty outside the server) and fails on `expect(paintsCanvas(html) || paintsCanvas(body)).toBe(true)`.
+- The three files together: 4 failed, 31 passed; `eslint` on them is clean.
+- [ ] 7.3 Green.
+- [ ] 7.4 Refactor, rerun the gates, and update the change summary.
