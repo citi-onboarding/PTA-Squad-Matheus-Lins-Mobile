@@ -90,7 +90,7 @@ Evidence for 5.3, iOS (2026-12-07):
 - Defect found: on Risco the band moves under the customer name whenever the name and the band do not fit on one line (`web-07` at 393, `web-09` at 360), so its position changes from item to item. Fixed through the cycle in section 6.
 - Screenshots: `docs/changes/assets/f16-manager-indicators/web-01` to `web-10`.
 
-- [ ] 5.4 Write `docs/changes/f16-manager-indicators.md` with the ADR evaluation and evidence; update the ADR index.
+- [x] 5.4 Write `docs/changes/f16-manager-indicators.md` with the ADR evaluation and evidence; update the ADR index.
 - [ ] 5.5 Review the branch against the repository rules and open the pull request to `develop`, declaring the new native build.
 - [ ] 5.6 Obtain one approval and green CI.
 - [ ] 5.7 After merge: archive the change after explicit confirmation, mark the change summary as shipped, and update the change and ADR indexes.

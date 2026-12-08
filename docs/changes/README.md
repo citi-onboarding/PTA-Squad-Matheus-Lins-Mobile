@@ -28,10 +28,11 @@ to date as the change evolves.
 
 ## Index
 
-| Change ID                                                   | Title                                                   | Status      | Related ADRs |
-| ----------------------------------------------------------- | ------------------------------------------------------- | ----------- | ------------ |
-| [midnight-radiance-2-tokens](midnight-radiance-2-tokens.md) | Offer the Midnight Radiance 2 roles in the token source | in-progress | —            |
-| [f16-manager-access](f16-manager-access.md)                 | F16 manager sign-in, session guard, and home tabs       | shipped     | —            |
+| Change ID                                                   | Title                                                                         | Status      | Related ADRs |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------- | ------------ |
+| [f16-manager-indicators](f16-manager-indicators.md)         | F16 weekly indicators, at-risk list, offline numbers, and Midnight Radiance 2 | in-progress | ADR-0002     |
+| [midnight-radiance-2-tokens](midnight-radiance-2-tokens.md) | Offer the Midnight Radiance 2 roles in the token source                       | in-progress | —            |
+| [f16-manager-access](f16-manager-access.md)                 | F16 manager sign-in, session guard, and home tabs                             | shipped     | —            |
 
 <!--
 Add one row per change doc.
