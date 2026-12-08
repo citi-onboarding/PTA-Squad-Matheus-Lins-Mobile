@@ -92,7 +92,7 @@ Evidence for 5.3, iOS (2026-12-07):
 - [x] 6.1 Update MH-05: the band sits at the top right at every width, and a long name wraps beside it (scenario "Band position with a long name").
 - [x] 6.2 Red: `risk-screen.test.tsx` "keeps the band at the top right while a long name wraps beside it".
 - [x] 6.3 Green: the name row never wraps, the name takes the remaining width, the band keeps its size at the top.
-- [ ] 6.4 Refactor, then check by hand on web at 360 and 393.
+- [x] 6.4 Refactor, then check by hand on web at 360 and 393.
 
 Red evidence (2026-12-08):
 
@@ -103,3 +103,8 @@ Green evidence (2026-12-08):
 
 - `risk-screen.tsx`: the name row drops `flex-wrap`; the name takes `flex-1` instead of `shrink`; the band gains `shrink-0 self-start`. No text, colour, or data changes.
 - `pnpm test -- src/features/manager-home/__tests__/risk-screen.test.tsx`: 1 suite, 14 of 14 pass.
+
+Refactor and manual check (2026-12-08):
+
+- Refactor not needed: three class changes in one element, no duplication, same pattern as the rest of the screen. Agreed with the developer.
+- Web rebuilt with `pnpm exec expo export --platform web` and served: at 360, 393, and 440 the band stays at the top right of every item and long names ("Serviços Elétricos Gravatá Ltda", "Materiais Guararapes Ltda" at 360) wrap beside it (`web-11` to `web-13`).
