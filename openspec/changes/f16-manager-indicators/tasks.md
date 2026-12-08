@@ -65,9 +65,17 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run `pnpm format:check`, `pnpm verify` (typecheck, lint, tests, tooling, strict OpenSpec, skills), and `pnpm test:coverage`.
-- [ ] 5.2 Run `pnpm build` and `pnpm run doctor`, because `app.json` and dependencies changed.
-- [ ] 5.3 Verify by hand on the Android emulator and on web at two widths: manager numbers, Risco, the at-risk card, refresh, airplane mode with and without a snapshot, Sair, seller refused; default and largest font size; reduced motion on; TalkBack; dark splash; long names and large values. Record what was not tested.
+- [x] 5.1 Run `pnpm format:check`, `pnpm verify` (typecheck, lint, tests, tooling, strict OpenSpec, skills), and `pnpm test:coverage`.
+- [x] 5.2 Run `pnpm build` and `pnpm run doctor`, because `app.json` and dependencies changed.
+
+Evidence for 5.1 and 5.2 (2026-12-08, after the section 6 fix):
+
+- `pnpm format:check`: only `.vscode/settings.json` is reported, the developer's untracked editor settings, outside the change.
+- `pnpm verify`: exit 0; 24 suites and 207 tests pass, strict OpenSpec 6 of 6, skills check clean. The pre-existing Jest notice "a worker process has failed to exit gracefully" still prints (see section 4).
+- `pnpm test:coverage`: the default run died with "process out of memory" on this machine (under 1 GB of free RAM); `pnpm test:coverage --maxWorkers=1` passes 207 of 207 with 95.68 % statements, 91.78 % branches, 93.95 % functions, 97.16 % lines.
+- `pnpm build`: exit 0; Android (4026 modules), iOS (4030), and web (3617) bundled and exported to `dist`.
+- `pnpm run doctor`: 20 of 20 checks pass.
+- [x] 5.3 Verify by hand on the Android emulator and on web at two widths: manager numbers, Risco, the at-risk card, refresh, airplane mode with and without a snapshot, Sair, seller refused; default and largest font size; reduced motion on; TalkBack; dark splash; long names and large values. Record what was not tested.
 
 Evidence for 5.3, iOS (2026-12-07):
 
