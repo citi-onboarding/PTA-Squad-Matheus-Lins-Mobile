@@ -86,12 +86,12 @@ function CustomerItem({
 }) {
   return (
     <GlassCard index={index}>
-      <View className="flex-row flex-wrap items-start justify-between gap-2">
-        <Text className="shrink font-display-bold text-base text-text">
+      <View className="flex-row items-start justify-between gap-2">
+        <Text className="flex-1 font-display-bold text-base text-text">
           {customer.name}
         </Text>
         <Text
-          className={`rounded-pill border px-3 py-1 font-bold text-xs ${bandStyle[customer.band]}`}
+          className={`shrink-0 self-start rounded-pill border px-3 py-1 font-bold text-xs ${bandStyle[customer.band]}`}
         >
           {risk.band[customer.band]}
         </Text>

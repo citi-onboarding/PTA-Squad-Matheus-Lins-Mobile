@@ -91,10 +91,15 @@ Evidence for 5.3, iOS (2026-12-07):
 
 - [x] 6.1 Update MH-05: the band sits at the top right at every width, and a long name wraps beside it (scenario "Band position with a long name").
 - [x] 6.2 Red: `risk-screen.test.tsx` "keeps the band at the top right while a long name wraps beside it".
-- [ ] 6.3 Green: the name row never wraps, the name takes the remaining width, the band keeps its size at the top.
+- [x] 6.3 Green: the name row never wraps, the name takes the remaining width, the band keeps its size at the top.
 - [ ] 6.4 Refactor, then check by hand on web at 360 and 393.
 
 Red evidence (2026-12-08):
 
 - `pnpm test -- src/features/manager-home/__tests__/risk-screen.test.tsx -t "keeps the band at the top right"`: 1 failed, 13 skipped. It fails on the assertion `expect(classesOf(row)).not.toContain("flex-wrap")`, received `["flex-row", "flex-wrap", "items-start", "justify-between", "gap-2"]`.
 - Jest does not lay out the screen, so the test pins the structure that produces the behavior; the visual check is the manual run in 6.4.
+
+Green evidence (2026-12-08):
+
+- `risk-screen.tsx`: the name row drops `flex-wrap`; the name takes `flex-1` instead of `shrink`; the band gains `shrink-0 self-start`. No text, colour, or data changes.
+- `pnpm test -- src/features/manager-home/__tests__/risk-screen.test.tsx`: 1 suite, 14 of 14 pass.
