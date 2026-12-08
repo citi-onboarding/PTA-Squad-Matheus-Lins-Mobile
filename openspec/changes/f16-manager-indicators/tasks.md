@@ -140,10 +140,11 @@ Green evidence (2026-12-08):
 - `GlassCard` gains `label`, used as `accessibilityLabel`; Início passes "Clientes em risco".
 - `+html.tsx`: `bg-canvas` on `<html>`, joined with any class the server sends. A first version set it on `<body>` and replaced the server's body class, which `test/__tests__/root-document.test.tsx` caught ("applies server attributes").
 - The four Red tests pass; `pnpm exec jest --maxWorkers=1`: 25 suites and 211 tests pass; `pnpm typecheck` and `pnpm lint` clean.
-- [ ] 7.4 Refactor, rerun the gates, and update the change summary.
+- [x] 7.4 Refactor, rerun the gates, and update the change summary.
 
 Refactor evidence (2026-12-08), behaviour unchanged:
 
 - The MA-11 "Dark page on web" test moved from `src/features/manager-auth/__tests__/web-document.test.tsx` into `test/__tests__/root-document.test.tsx`, next to the other `+html.tsx` tests, so no feature imports `src/app`. It now asserts the server-rendered markup (`<html … class="bg-canvas"`), like its neighbours.
 - Mutation check: without `bg-canvas` in `+html.tsx` the moved test fails (1 failed, 3 passed); restored, 4 of 4 pass.
 - `pnpm exec jest --maxWorkers=1`: 24 suites and 211 tests pass; `pnpm typecheck` and `pnpm lint` clean.
+- Gates rerun at `e704389`: `pnpm verify` exit 0 (211 tests, tooling 29, OpenSpec 6 of 6, skills); `pnpm test:coverage --maxWorkers=1` exit 0 (95.76 % statements, 92.12 % branches); `pnpm build` exit 0, with `<html class="bg-canvas">` in `dist/index.html`; `pnpm run doctor` 20 of 20; `pnpm format:check` reports only `.vscode/settings.json`. The change summary records the review fixes.

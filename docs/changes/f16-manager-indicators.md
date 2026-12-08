@@ -79,6 +79,22 @@ shipped moves to Midnight Radiance 2 mobile before the Sprint 3 delivery on
   names at narrow widths. The name row no longer wraps: the name takes the
   remaining width and wraps its own text, and the band keeps its size at the
   top (MH-05, tasks.md §6).
+- **Fixes from the branch review** (tasks.md §7; the specifications were
+  updated first):
+  - **Session end.** The session provider exposes `sessionGeneration()`, raised
+    at the start of `endLocally` before anything is deleted. The home hook
+    stores numbers only if the generation has not changed since its fetch
+    began, so a fetch answered during Sair can no longer store them again
+    (MH-08). It replaces a guard that depended on the view being mounted.
+  - **Unreadable snapshot.** A read that the keystore or the browser refuses
+    returns no snapshot, so Início fetches instead of loading forever (MH-07).
+  - **At-risk card name.** `GlassCard` gained `label`; screen readers name the
+    card "Clientes em risco", without its numbers (MH-03).
+  - **Web page.** `src/app/+html.tsx` puts `bg-canvas` on `<html>`, joined with
+    any class the server sends, so the browser's white never shows (MA-11).
+  - **Entrance on refresh.** MH-09 now matches design D6: items already shown
+    never replay their entrance, and an item that first appears after a
+    refresh may enter with it. No code change.
 
 ## Resulting behavior
 
@@ -90,7 +106,8 @@ shipped moves to Midnight Radiance 2 mobile before the Sprint 3 delivery on
   - With no receivable in the current week, the revenue is `R$ 0,00` and the
     comparison shows the full fall, for example
     `−R$ 150.191,82 (−100,0%) em relação à semana anterior`.
-- **At-risk card:** it opens the Risco tab.
+- **At-risk card:** it opens the Risco tab, and screen readers announce it as
+  the "Clientes em risco" button.
 - **Risco:**
   - Each high- or medium-risk customer shows its name, "Vendedor: " with the
     seller name or code, the band in text ("Risco alto" or "Risco médio"), and
@@ -106,12 +123,17 @@ shipped moves to Midnight Radiance 2 mobile before the Sprint 3 delivery on
     try again.
   - Risco asks to try again and lists nobody.
   - A server error shows its own message instead of the offline one.
+  - If the stored numbers cannot be read on the device, Início fetches the
+    numbers as if none were stored.
 - **Session end:** Sair, a 401 during use, and a 401 at start delete the stored
-  numbers together with the token.
+  numbers together with the token. A fetch that the portal answers after the
+  session began to end stores nothing.
 - **Presentation:**
-  - Every screen is dark Midnight Radiance 2.
-  - Entrances play once per screen and never on a refresh. With reduced motion
-    on, the same texts and numbers show without animation.
+  - Every screen is dark Midnight Radiance 2, and on web the page is dark from
+    the first paint.
+  - Entrances play once per screen. A refresh never replays them for items
+    already shown. With reduced motion on, the same texts and numbers show
+    without animation.
   - Text follows the system font size, and the offline banner is announced as
     an alert.
 
@@ -145,29 +167,31 @@ shipped moves to Midnight Radiance 2 mobile before the Sprint 3 delivery on
 
 ## Validations executed
 
-Run on 2026-12-08 on branch `feat/f16-manager-indicators` at `e21c0ae`, after
-the section 6 fix. The TDD evidence for each phase is in `tasks.md` §2 to §4
-and §6.
+Run on 2026-12-08 on branch `feat/f16-manager-indicators` at `e704389`, after
+the review fixes. The TDD evidence for each phase is in `tasks.md` §2 to §4, §6,
+and §7.
 
 - **`pnpm format:check`:** every tracked file is formatted. The only warning is
   the untracked local `.vscode/settings.json`.
 - **`pnpm verify`** exited 0:
   - `tsc --noEmit` and `eslint . --max-warnings=0` passed.
-  - `jest`: 24 suites and 207 tests passed. Jest still prints "A worker process
+  - `jest`: 24 suites and 211 tests passed. Jest still prints "A worker process
     has failed to exit gracefully", which predates this change (tasks.md §4).
+  - `pnpm test:tooling`: 29 tests, 29 passed, 0 failed.
   - `openspec validate --all --strict`: 6 passed, 0 failed.
   - Skills check: 7 `citi-*` and 6 `openspec-*` skills.
-- **`pnpm test:tooling`:** 29 tests, 29 passed, 0 failed.
 - **`pnpm exec openspec validate f16-manager-indicators --strict`:** "Change
   'f16-manager-indicators' is valid".
 - **`pnpm test:coverage`:**
-  - The default run died with "FATAL ERROR: Zone Allocation failed - process
-    out of memory" on the development machine, which had under 1 GB of free
-    RAM.
-  - `pnpm test:coverage --maxWorkers=1` exited 0: 24 suites and 207 tests;
-    95.68% statements, 91.78% branches, 93.95% functions, and 97.16% lines.
+  - An earlier default run died with "FATAL ERROR: Zone Allocation failed -
+    process out of memory" on the development machine, which had under 1 GB of
+    free RAM.
+  - `pnpm test:coverage --maxWorkers=1` exited 0: 24 suites and 211 tests;
+    95.76% statements, 92.12% branches, 94.03% functions, and 96.93% lines.
 - **`pnpm build`** exited 0: Android (4026 modules), iOS (4030 modules), and
   web (3617 modules) bundled and exported to `dist`.
+  - `dist/index.html` opens with `<html class="bg-canvas" lang="pt-BR">`, and
+    the exported CSS paints `.bg-canvas` as `rgb(21 7 43)`, which is `#15072B`.
 - **`pnpm run doctor`:** "20/20 checks passed. No issues detected!"
 - **Manual check on iOS:** run by the task owner on their iPhone in Expo Go
   against the local backend with seeded users, at the team lead's request
@@ -206,10 +230,14 @@ and §6.
     After the fix it stays at the top right at 393, 440, and 360
     ([web-11](assets/f16-manager-indicators/web-11-393-risk-fixed.png) to
     [web-13](assets/f16-manager-indicators/web-13-360-risk-fixed.png)).
-- **Not tested by hand:**
-  - Android, because the team lead moved the check to the iPhone.
+- **Not tested by hand, a point of attention for review.** `tasks.md` 5.3
+  stays open because `AGENTS.md` asks for Android and web:
+  - Android and TalkBack, because the team lead moved the check to the iPhone.
   - The dark splash and adaptive icon, which Expo Go cannot show without a
     native build.
+  - The dark web page before the first view, which is checked in the exported
+    markup and CSS above but was not watched in a browser.
+  - The review fixes on a device: they are covered by automated tests only.
   - Names and values longer or larger than the seed data. Large values are
     covered by an automated test.
 
@@ -241,6 +269,9 @@ and §6.
     them with their alternatives: feature-level service and hooks, two
     independent fetches, hand-built BRL formatting, and the motion module.
   - The section 6 fix is a layout correction on one element.
+  - The section 7 fixes stay local and reversible. The session generation
+    enforces the existing MH-08 rule inside one provider and one hook, without
+    a new boundary or contract.
 
 ## Usage
 
