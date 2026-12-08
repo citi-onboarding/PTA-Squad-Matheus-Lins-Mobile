@@ -10,7 +10,7 @@ import {
   serveApi,
 } from "@test/mocks/indicators";
 import { act, fireEvent, renderWithProviders, screen } from "@test/render";
-import { hostNodes } from "@test/tree";
+import { type HostNode, hostNodes } from "@test/tree";
 
 import { AlertsScreen, RiskScreen } from "..";
 
@@ -71,6 +71,41 @@ describe("at-risk list (MH-05)", () => {
       "Cliente médio 1",
       "Cliente médio 2",
     ]);
+  });
+
+  // Scenario "Band position with a long name". Jest does not lay out the
+  // screen, so the test pins the structure that keeps the band on the first
+  // line: a row that never wraps, a name that takes the remaining width and
+  // wraps its own text, and a band that keeps its size at the top.
+  it("keeps the band at the top right while a long name wraps beside it", async () => {
+    const longName = "Serviços Elétricos Gravatá Ltda";
+    await renderRisk({
+      [CHURN_RISKS_PATH]: jsonResponse({
+        items: [churnRisk({ customerName: longName })],
+      }),
+    });
+    await screen.findByText(longName);
+
+    const classesOf = (node: HostNode | undefined) =>
+      String(node?.props.className ?? "").split(/\s+/);
+    const textIs = (child: HostNode | string, text: string) =>
+      typeof child !== "string" &&
+      child.type === "Text" &&
+      child.children?.join("") === text;
+    const row = hostNodes().find(
+      (node) =>
+        node.children?.some((child) => textIs(child, longName)) &&
+        node.children?.some((child) => textIs(child, "Risco alto")),
+    );
+    const [name, band] = (row?.children ?? []) as HostNode[];
+
+    expect(row).toBeDefined();
+    expect(classesOf(row)).toContain("flex-row");
+    expect(classesOf(row)).not.toContain("flex-wrap");
+    expect(classesOf(name)).toContain("flex-1");
+    expect(classesOf(band)).toEqual(
+      expect.arrayContaining(["shrink-0", "self-start"]),
+    );
   });
 
   it("shows the seller code when the seller has no name", async () => {

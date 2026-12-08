@@ -68,7 +68,33 @@
 - [ ] 5.1 Run `pnpm format:check`, `pnpm verify` (typecheck, lint, tests, tooling, strict OpenSpec, skills), and `pnpm test:coverage`.
 - [ ] 5.2 Run `pnpm build` and `pnpm run doctor`, because `app.json` and dependencies changed.
 - [ ] 5.3 Verify by hand on the Android emulator and on web at two widths: manager numbers, Risco, the at-risk card, refresh, airplane mode with and without a snapshot, Sair, seller refused; default and largest font size; reduced motion on; TalkBack; dark splash; long names and large values. Record what was not tested.
+
+Evidence for 5.3, iOS (2026-12-07):
+
+- Device: the developer's iPhone with Expo Go, replacing the Android emulator at the team lead's request; first iOS check of this app. The home Wi-Fi blocked the phone from the API and the bundle, so the computer joined the iPhone's hotspot (`EXPO_PUBLIC_API_URL` pointed at the computer's hotspot address) against the local backend.
+- Passed: sign-in, weekly numbers (`R$ 0,00` this week, which is correct because the ERP has no receivable issued since 2026-12-03, and `−R$ 150.191,82 (−100,0%)` against the previous week), 45 overdue, 70 at risk (35 high · 35 medium), Risco list with high and medium bands, the at-risk card, Atualizar and pull to refresh, airplane mode with a snapshot (banner with the fetch time) and without one (Risco asks to retry), recovery after reconnecting, Sair, seller refused, reduced motion, and VoiceOver.
+- Known limitation, accepted by the developer: at the largest accessibility font size, the `ScreenHeader` title wraps "Fernanda" mid-word ("Fernand" / "a"). Nothing is clipped, so MH-09 holds; capping display titles was left for later.
+- Screenshots: `docs/changes/assets/f16-manager-indicators/ios-01` to `ios-09`.
+- Not tested: dark splash and adaptive icon (Expo Go cannot show them; they need a native build), Android, long names and large values beyond the seed data.
+  Evidence for 5.3, web (2026-12-08):
+
+- Run with `pnpm exec expo export --platform web` and `pnpm exec expo serve` against the local backend; the dev server (`expo start --web`) stalled on this low-memory machine. Checked at desktop width (1366) and in Chrome's device mode at 360, 393, and 440: sign-in, seller refused, home numbers, Risco, and Avisos.
+- Defect found: on Risco the band moves under the customer name whenever the name and the band do not fit on one line (`web-07` at 393, `web-09` at 360), so its position changes from item to item. Fixed through the cycle in section 6.
+- Screenshots: `docs/changes/assets/f16-manager-indicators/web-01` to `web-10`.
+
 - [ ] 5.4 Write `docs/changes/f16-manager-indicators.md` with the ADR evaluation and evidence; update the ADR index.
 - [ ] 5.5 Review the branch against the repository rules and open the pull request to `develop`, declaring the new native build.
 - [ ] 5.6 Obtain one approval and green CI.
 - [ ] 5.7 After merge: archive the change after explicit confirmation, mark the change summary as shipped, and update the change and ADR indexes.
+
+## 6. Manual-check fix: band position on Risco
+
+- [x] 6.1 Update MH-05: the band sits at the top right at every width, and a long name wraps beside it (scenario "Band position with a long name").
+- [x] 6.2 Red: `risk-screen.test.tsx` "keeps the band at the top right while a long name wraps beside it".
+- [ ] 6.3 Green: the name row never wraps, the name takes the remaining width, the band keeps its size at the top.
+- [ ] 6.4 Refactor, then check by hand on web at 360 and 393.
+
+Red evidence (2026-12-08):
+
+- `pnpm test -- src/features/manager-home/__tests__/risk-screen.test.tsx -t "keeps the band at the top right"`: 1 failed, 13 skipped. It fails on the assertion `expect(classesOf(row)).not.toContain("flex-wrap")`, received `["flex-row", "flex-wrap", "items-start", "justify-between", "gap-2"]`.
+- Jest does not lay out the screen, so the test pins the structure that produces the behavior; the visual check is the manual run in 6.4.

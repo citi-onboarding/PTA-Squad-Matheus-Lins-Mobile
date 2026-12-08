@@ -116,7 +116,10 @@ returns them, in the API order (highest probability first). Each item SHALL
 show the customer name, "Vendedor: " followed by the seller name (or the
 seller code when the name is unknown), the band as "Risco alto" or "Risco
 médio", and the main reason. The band MUST be stated in text, never by colour
-alone.
+alone. The band SHALL sit at the top right of every item at every screen width
+on Android, iOS, and web; a customer name too long for the space beside it
+SHALL wrap onto more lines next to the band instead of pushing the band onto
+its own line.
 
 #### Scenario: List with customers
 
@@ -124,6 +127,13 @@ alone.
   Lins", band high, and reason "Sem compras há 90 dias"
 - **THEN** "Construtora Boa Vista", "Vendedor: Patrícia Lins", "Risco alto",
   and "Sem compras há 90 dias" are shown
+
+#### Scenario: Band position with a long name
+
+- **WHEN** an item's customer name is "Serviços Elétricos Gravatá Ltda" and
+  the screen is 360 points wide
+- **THEN** the band stays on the first line at the top right of the item, and
+  the name wraps beside it
 
 #### Scenario: Seller without a name
 
