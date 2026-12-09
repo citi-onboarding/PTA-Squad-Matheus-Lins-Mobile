@@ -19,11 +19,12 @@ import {
 } from "@test/mocks/indicators";
 import { secureStoreItems, secureStoreModule } from "@test/mocks/secure-store";
 import { act, fireEvent, renderWithProviders, screen } from "@test/render";
-import { hostNodes } from "@test/tree";
+import { animatedScaleOf, classesOf, holdPress, hostNodes } from "@test/tree";
 import { StyleSheet } from "react-native";
 
 import { SessionProvider } from "@/providers";
 import { indicatorSnapshot, sessionToken } from "@/services/storage";
+import { colors } from "@/styles/tokens";
 
 import { AlertsScreen, HomeScreen } from "..";
 
@@ -102,12 +103,30 @@ async function fetchNumbersOnce() {
 
 const refreshButton = () => screen.getByRole("button", { name: "Atualizar" });
 
-describe("greeting (MH-01)", () => {
-  it("greets the manager by first name and shows the week heading", async () => {
+const HEADER_LINE = "Olá, Fernanda · Atualizado às 14:32";
+
+const PENDING_READS: ApiAnswers = {
+  [WEEKLY_REVENUE_PATH]: () => pending(),
+  [OVERDUE_CUSTOMERS_PATH]: () => pending(),
+  [CHURN_RISKS_PATH]: () => pending(),
+};
+
+describe("header (MH-01, MH-06)", () => {
+  it("is titled Esta semana, read as the heading", async () => {
     await renderHome();
 
+    expect(
+      screen.getByRole("header", { name: "Esta semana" }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("header", { name: /Olá/ })).toBeNull();
+  });
+
+  // Scenario "Greeting before the first numbers".
+  it("greets the manager by first name, without a time, before the first numbers", async () => {
+    await renderHome(PENDING_READS);
+
+    expect(await screen.findByText("Buscando os números…")).toBeOnTheScreen();
     expect(screen.getByText("Olá, Fernanda")).toBeOnTheScreen();
-    expect(screen.getByText("Esta semana")).toBeOnTheScreen();
   });
 
   it("greets a single-word name as it is", async () => {
@@ -115,7 +134,7 @@ describe("greeting (MH-01)", () => {
       "/auth/me": () => meResponse({ ...MANAGER, name: "Fernanda" }),
     });
 
-    expect(screen.getByText("Olá, Fernanda")).toBeOnTheScreen();
+    expect(await screen.findByText(HEADER_LINE)).toBeOnTheScreen();
   });
 });
 
@@ -172,11 +191,7 @@ describe("weekly indicators (MH-02)", () => {
   });
 
   it("shows no number while the first fetch is in progress", async () => {
-    await renderHome({
-      [WEEKLY_REVENUE_PATH]: () => pending(),
-      [OVERDUE_CUSTOMERS_PATH]: () => pending(),
-      [CHURN_RISKS_PATH]: () => pending(),
-    });
+    await renderHome(PENDING_READS);
 
     expect(await screen.findByText("Buscando os números…")).toBeOnTheScreen();
     expect(screen.queryAllByText(/R\$|%/)).toHaveLength(0);
@@ -206,10 +221,22 @@ describe("weekly indicators (MH-02)", () => {
 });
 
 describe("refresh (MH-06)", () => {
-  it("shows the local time of the last fetch", async () => {
+  // Scenario "Fetch time".
+  it("shows the greeting and the local time of the last fetch in one line", async () => {
     await renderHome();
 
-    expect(await screen.findByText("Atualizado às 14:32")).toBeOnTheScreen();
+    expect(await screen.findByText(HEADER_LINE)).toBeOnTheScreen();
+  });
+
+  // Scenario "Refresh indicator on Android" (MH-09).
+  it("draws the pull-to-refresh indicator in yellow on the dark surface", async () => {
+    await renderHome();
+
+    const refreshControl = hostNodes().find(
+      (node) => typeof node.props.onRefresh === "function",
+    );
+    expect(refreshControl?.props.colors).toEqual([colors.primary]);
+    expect(refreshControl?.props.progressBackgroundColor).toBe(colors.surface);
   });
 
   it("fetches the three reads again with Atualizar and shows the new numbers", async () => {
@@ -283,6 +310,18 @@ describe("last numbers without a connection (MH-07)", () => {
     expect(screen.getByText("3 alto · 9 médio")).toBeOnTheScreen();
   });
 
+  // Scenario "Fetch time without a connection" (MH-06).
+  it("ends the header line with (sem conexão) when offline", async () => {
+    await fetchNumbersOnce();
+    setNow(new Date(2026, 11, 8, 8, 0));
+
+    await renderHome({ [WEEKLY_REVENUE_PATH]: networkFailure() });
+
+    expect(
+      await screen.findByText(`${HEADER_LINE} (sem conexão)`),
+    ).toBeOnTheScreen();
+  });
+
   it("exposes the offline banner to screen readers as an alert (MH-09)", async () => {
     await fetchNumbersOnce();
 
@@ -301,6 +340,7 @@ describe("last numbers without a connection (MH-07)", () => {
 
     expect(await screen.findByText(FAILED_WITH_DATA)).toBeOnTheScreen();
     expect(screen.getByText("R$ 12.345,67")).toBeOnTheScreen();
+    expect(screen.getByText(HEADER_LINE)).toBeOnTheScreen();
   });
 
   it("asks to try again, without numbers, when offline with nothing stored", async () => {
@@ -397,6 +437,73 @@ describe("last numbers without a connection (MH-07)", () => {
     } finally {
       if (readNow) secureStoreModule.getItemAsync.mockImplementation(readNow);
     }
+  });
+
+  // Scenario "Numbers cannot be stored".
+  it("shows the fetched numbers without a banner when they cannot be stored", async () => {
+    const storeNow = secureStoreModule.setItemAsync.getMockImplementation();
+    secureStoreModule.setItemAsync.mockImplementation(async (key, value) => {
+      if (key.includes("indicator-snapshot")) throw new Error("Keystore full");
+      await storeNow?.(key, value);
+    });
+    try {
+      await renderHome();
+
+      expect(await screen.findByText("R$ 12.345,67")).toBeOnTheScreen();
+      expect(screen.getByText(HEADER_LINE)).toBeOnTheScreen();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByText(/Não foi possível/)).toBeNull();
+    } finally {
+      if (storeNow) secureStoreModule.setItemAsync.mockImplementation(storeNow);
+    }
+  });
+});
+
+describe("Midnight Radiance 2 surfaces (MH-09)", () => {
+  // Scenario "Tappable boundaries".
+  it("bounds the at-risk card and Atualizar with the control border", async () => {
+    await renderHome();
+    await screen.findByText("R$ 12.345,67");
+
+    for (const tappable of [
+      screen.getByRole("button", { name: "Clientes em risco" }),
+      refreshButton(),
+    ]) {
+      expect(classesOf(tappable)).toContain("border-control-border");
+      expect(classesOf(tappable)).not.toContain("border-hairline");
+    }
+  });
+
+  it("shrinks the at-risk card to 0.98 while pressed", async () => {
+    await renderHome();
+    await screen.findByText("R$ 12.345,67");
+
+    await holdPress(screen.getByRole("button", { name: "Clientes em risco" }));
+
+    expect(
+      animatedScaleOf(
+        screen.getByRole("button", { name: "Clientes em risco" }),
+      ),
+    ).toBe(0.98);
+  });
+
+  // Scenario "Highlighted revenue".
+  it("highlights the weekly revenue: glass fill, yellow 30 % border, yellow amount", async () => {
+    await renderHome();
+    const amount = await screen.findByText("R$ 12.345,67");
+
+    expect(classesOf(amount)).toContain("text-primary");
+    const card = hostNodes().find((node) =>
+      node.children?.some(
+        (child) =>
+          typeof child !== "string" &&
+          child.children?.join("") === "Faturamento da semana",
+      ),
+    );
+    expect(classesOf(card)).toEqual(
+      expect.arrayContaining(["bg-glass-top", "border-primary/30"]),
+    );
+    expect(classesOf(card)).not.toContain("bg-primary-tint");
   });
 });
 

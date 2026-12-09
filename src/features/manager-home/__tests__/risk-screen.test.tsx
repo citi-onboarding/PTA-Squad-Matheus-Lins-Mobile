@@ -12,6 +12,8 @@ import {
 import { act, fireEvent, renderWithProviders, screen } from "@test/render";
 import { type HostNode, hostNodes } from "@test/tree";
 
+import { colors } from "@/styles/tokens";
+
 import { AlertsScreen, RiskScreen } from "..";
 
 /**
@@ -185,6 +187,18 @@ describe("refresh the list (MH-06)", () => {
     expect(await screen.findByText("Cliente médio 1")).toBeOnTheScreen();
     expect(screen.queryByText("Cliente alto 1")).not.toBeOnTheScreen();
     expect(requestsTo(fetchMock, CHURN_RISKS_PATH)).toBe(2);
+  });
+
+  // Scenario "Refresh indicator on Android" (MH-09).
+  it("draws the pull-to-refresh indicator in yellow on the dark surface", async () => {
+    await renderRisk();
+    await screen.findByText("Cliente alto 1");
+
+    const refreshControl = hostNodes().find(
+      (node) => typeof node.props.onRefresh === "function",
+    );
+    expect(refreshControl?.props.colors).toEqual([colors.primary]);
+    expect(refreshControl?.props.progressBackgroundColor).toBe(colors.surface);
   });
 
   it("fetches again when the manager pulls to refresh", async () => {

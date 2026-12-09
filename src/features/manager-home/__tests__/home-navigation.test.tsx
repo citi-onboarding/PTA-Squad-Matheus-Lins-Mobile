@@ -21,9 +21,16 @@ import {
   screen,
 } from "@test/router";
 import { hostNodes } from "@test/tree";
-import { Platform } from "react-native";
+import { DefaultTheme } from "expo-router";
+import {
+  Platform,
+  type StyleProp,
+  StyleSheet,
+  type ViewStyle,
+} from "react-native";
 
 import { indicatorSnapshot } from "@/services/storage";
+import { colors } from "@/styles/tokens";
 
 /**
  * manager-home MH-03 and MH-08 through the real route tree: the Início,
@@ -94,6 +101,24 @@ describe("tabs (MH-03)", () => {
     expect(await screen.findByText("Cliente alto 1")).toBeOnTheScreen();
     expect(tab("Risco")).toBeSelected();
     expect(app.getPathname()).toBe("/risk");
+  });
+
+  // MH-09, scenario "Dark behind the tab bar": the tab bar is translucent, so
+  // whatever navigation paints under it shows through.
+  it("paints navigation in the dark canvas, never the light default", async () => {
+    await renderAppSignedIn(fetchMock);
+
+    const backgrounds = hostNodes()
+      .map(
+        (node) =>
+          (StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {})
+            .backgroundColor,
+      )
+      .filter((color) => color !== undefined)
+      .map((color) => String(color));
+    expect(backgrounds).toContain(colors.canvas);
+    expect(backgrounds).not.toContain(DefaultTheme.colors.background);
+    expect(backgrounds).not.toContain(DefaultTheme.colors.card);
   });
 
   it("opens Avisos with its empty text", async () => {

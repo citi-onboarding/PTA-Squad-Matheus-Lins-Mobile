@@ -162,7 +162,22 @@ The second branch review found four medium and several minor issues. Scope agree
 7. `Input` fill and focus ring off-design.
 
 - [x] 8.1 Update the specifications: MH-06 header line and title, MH-07 "Numbers cannot be stored", MH-09 dark navigation background, tappable boundaries, highlighted revenue, and refresh indicator on Android; MA-11 field fill and focus ring.
-- [ ] 8.2 Red: one failing test per new or changed scenario; record the evidence.
+- [x] 8.2 Red: one failing test per new or changed scenario; record the evidence.
+
+Red evidence (2026-12-09):
+
+- Test helpers in `test/tree.ts`: `classesOf`, `holdPress`, and `animatedScaleOf`, which reads the press scale from `jestAnimatedStyle`, where Reanimated's Jest runtime keeps the live animated style (a probe on the current `Button` read 0.97).
+- `pnpm test -- --maxWorkers=1` on `home-screen`, `risk-screen`, `src/shared/components/__tests__`, and `app-providers`: 15 failed, 61 passed. Each fails on its assertion:
+  - header: no `header` named "Esta semana"; "Olá, Fernanda · Atualizado às 14:32" and its " (sem conexão)" form not found (four tests, including the existing server-error test, which now also checks the line);
+  - "Numbers cannot be stored": `R$ 12.345,67` not found, the view shows the failure state;
+  - tappable boundaries: the at-risk card, the interactive `Card`, and the secondary `Button` receive `border-hairline`, not `border-control-border`;
+  - press scale: the at-risk card has no scale (`undefined`, expected 0.98);
+  - highlighted revenue: the amount has `text-text`, not `text-primary`; the card is not `bg-glass-top` with `border-primary/30`;
+  - refresh indicator on Android, home and Risco: `progressBackgroundColor` is `undefined`, expected `#291256`;
+  - focused field: no element is `bg-canvas-secondary` with `border-control-border`.
+- `app-providers` "gives navigation the dark canvas as its background" fails on a missing prerequisite ("Couldn't find a theme"), because no theme is provided yet. The route test `home-navigation` "paints navigation in the dark canvas, never the light default" carries the assertion: received backgrounds `["rgb(242, 242, 242)", "rgb(242, 242, 242)", "#1D0B3B8F", …]`, the light default under the translucent tab bar.
+- One new test passes before Green as a guard: "greets the manager by first name, without a time, before the first numbers".
+- `pnpm typecheck` and `eslint` on the changed tests are clean.
 - [ ] 8.3 Green.
 - [ ] 8.4 Refactor, rerun the gates, and update the change summary, `DESIGN.md` (native configuration and review record), ADR 0002 status, and the pull request text.
 - [ ] 8.5 Check by hand on web at two widths and, if a native build runs on this machine, on the Android emulator.

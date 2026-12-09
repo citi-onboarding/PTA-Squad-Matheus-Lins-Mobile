@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 
 /**
  * A rendered host element, as the test renderer serializes it.
@@ -44,4 +44,43 @@ export function textsWithoutFontScaling(): HostNode[] {
   return hostNodes().filter(
     (node) => node.type === "Text" && node.props.allowFontScaling === false,
   );
+}
+
+/** The utility classes of an element, one per entry. */
+export function classesOf(
+  node: { props: Record<string, unknown> } | null | undefined,
+): string[] {
+  return String(node?.props.className ?? "")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+type Ancestor = {
+  props: Record<string, unknown>;
+  parent: Ancestor | null;
+};
+
+/**
+ * The scale the nearest animated ancestor applies. Reanimated's Jest runtime
+ * keeps the live animated style on `jestAnimatedStyle`, so press feedback can
+ * be read without a layout engine.
+ */
+export function animatedScaleOf(element: Ancestor): number | undefined {
+  for (let node: Ancestor | null = element; node; node = node.parent) {
+    const animated = node.props.jestAnimatedStyle as
+      { value?: { transform?: Record<string, number>[] } } | undefined;
+    const scale = animated?.value?.transform?.find(
+      (step) => "scale" in step,
+    )?.scale;
+    if (scale !== undefined) return scale;
+  }
+  return undefined;
+}
+
+/** Press and hold an element until its press animation (200 ms) has ended. */
+export async function holdPress(element: Parameters<typeof fireEvent>[0]) {
+  await fireEvent(element, "pressIn");
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  });
 }
