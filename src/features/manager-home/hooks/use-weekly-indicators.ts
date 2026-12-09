@@ -35,8 +35,10 @@ export function useWeeklyIndicators() {
       };
       // Numbers that arrive after the session began to end are never stored.
       if (sessionGeneration() !== startedIn) return;
-      await indicatorSnapshot.set(numbers);
       setState({ numbers, phase: "idle", problem: null });
+      // The three reads decide success (MH-07); a device that cannot store
+      // the numbers only loses the offline copy.
+      await indicatorSnapshot.set(numbers).catch(() => undefined);
     } catch (error) {
       setState((current) => ({
         ...current,

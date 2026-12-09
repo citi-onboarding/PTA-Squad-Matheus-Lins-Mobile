@@ -20,7 +20,7 @@ export type ButtonProps = {
 const container: Record<ButtonVariant, string> = {
   primary: "bg-primary active:bg-primary-pressed",
   secondary:
-    "border border-hairline bg-glass-top active:bg-surface-interactive",
+    "border border-control-border bg-glass-top active:bg-surface-interactive",
   ghost: "bg-transparent",
 };
 

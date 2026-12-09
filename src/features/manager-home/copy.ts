@@ -5,8 +5,11 @@
 
 export const HOME_COPY = {
   period: "Esta semana",
-  greeting: (firstName: string) => `Olá, ${firstName}`,
-  fetchedAt: (time: string) => `Atualizado às ${time}`,
+  /** The header line (MH-06): greeting, fetch time, and connection state. */
+  headerLine: (firstName: string, time: string | null, offline: boolean) =>
+    `Olá, ${firstName}${time ? ` · Atualizado às ${time}` : ""}${
+      offline ? " (sem conexão)" : ""
+    }`,
   refresh: "Atualizar",
   retry: "Tentar novamente",
   refreshing: "Buscando no servidor do portal…",

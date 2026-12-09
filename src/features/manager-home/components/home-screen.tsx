@@ -48,17 +48,17 @@ export function HomeScreen() {
             onRefresh={refresh}
             tintColor={colors.primary}
             colors={[colors.primary]}
+            progressBackgroundColor={colors.surface}
           />
         }
       >
         <ScreenHeader
-          title={HOME_COPY.greeting(firstName)}
-          subtitle={HOME_COPY.period}
-          meta={
-            numbers
-              ? HOME_COPY.fetchedAt(formatTime(numbers.fetchedAt))
-              : undefined
-          }
+          title={HOME_COPY.period}
+          caption={HOME_COPY.headerLine(
+            firstName,
+            numbers ? formatTime(numbers.fetchedAt) : null,
+            problem === "offline",
+          )}
           action={
             <Button
               label={HOME_COPY.refresh}
@@ -133,7 +133,9 @@ function Indicators({ numbers }: { numbers: IndicatorSnapshot | null }) {
         <CardTitle>{cards.revenue}</CardTitle>
         {numbers && (
           <>
-            <KpiValue>{formatBRL(numbers.revenue.totalCents)}</KpiValue>
+            <KpiValue highlighted>
+              {formatBRL(numbers.revenue.totalCents)}
+            </KpiValue>
             <Text
               style={TABULAR}
               className="font-sans text-sm text-text-secondary"

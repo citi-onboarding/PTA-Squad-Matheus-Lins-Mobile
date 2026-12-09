@@ -33,6 +33,7 @@ export function RiskScreen() {
             onRefresh={refresh}
             tintColor={colors.primary}
             colors={[colors.primary]}
+            progressBackgroundColor={colors.surface}
           />
         }
       >

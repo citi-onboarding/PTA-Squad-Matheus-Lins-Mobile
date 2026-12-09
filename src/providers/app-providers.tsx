@@ -14,6 +14,7 @@ import {
   Manrope_700Bold,
 } from "@expo-google-fonts/manrope";
 import { useFonts } from "expo-font";
+import { DarkTheme, type Theme, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
@@ -38,6 +39,23 @@ import { SessionProvider } from "./session-provider";
  */
 
 SplashScreen.preventAutoHideAsync();
+
+/**
+ * Navigation paints its own background under every view and under the
+ * translucent tab bar; without a theme it is React Navigation's light default
+ * (manager-home MH-09, scenario "Dark behind the tab bar").
+ */
+const navigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.primary,
+    background: colors.canvas,
+    card: colors.canvas,
+    text: colors.text,
+    border: colors.hairline,
+  },
+};
 
 export type AppProvidersProps = {
   children: ReactNode;
@@ -89,7 +107,9 @@ export function AppProviders({
       <SafeAreaProvider initialMetrics={initialMetrics}>
         {/* Light content on the dark canvas (MA-11). */}
         <StatusBar style="light" />
-        <SessionProvider>{children}</SessionProvider>
+        <ThemeProvider value={navigationTheme}>
+          <SessionProvider>{children}</SessionProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

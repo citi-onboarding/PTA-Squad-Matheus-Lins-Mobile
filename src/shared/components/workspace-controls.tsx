@@ -43,24 +43,42 @@ export function Input({
   readOnly?: boolean;
   hint?: string;
 } & EntryProps) {
+  const [focused, setFocused] = useState(false);
   return (
     <View className="gap-2">
       <Text className="font-medium text-text">{label}</Text>
-      <View className="flex-row items-center gap-3 rounded-control-v2 border border-control-border bg-surface px-3 focus-within:border-focus">
-        {leadingIcon && (
-          <Search size={16} color={colors["text-accent"]} accessible={false} />
-        )}
-        <TextInput
-          {...entry}
-          accessibilityLabel={label}
-          accessibilityHint={
-            [hint, error].filter(Boolean).join(". ") || undefined
-          }
-          accessibilityState={{ disabled }}
-          editable={!disabled && !readOnly}
-          placeholderTextColor={colors["text-secondary"]}
-          className="min-h-12 min-w-0 flex-1 py-2 font-sans text-text"
-        />
+      {/* The yellow ring is drawn outside the field only while it is focused (MA-11). */}
+      <View
+        className={`rounded-control-v2 border-2 ${
+          focused ? "border-primary-ring" : "border-transparent"
+        }`}
+      >
+        <View
+          className={`flex-row items-center gap-3 rounded-control-v2 border bg-canvas-secondary px-3 ${
+            focused ? "border-focus" : "border-control-border"
+          }`}
+        >
+          {leadingIcon && (
+            <Search
+              size={16}
+              color={colors["text-accent"]}
+              accessible={false}
+            />
+          )}
+          <TextInput
+            {...entry}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            accessibilityLabel={label}
+            accessibilityHint={
+              [hint, error].filter(Boolean).join(". ") || undefined
+            }
+            accessibilityState={{ disabled }}
+            editable={!disabled && !readOnly}
+            placeholderTextColor={colors["text-secondary"]}
+            className="min-h-12 min-w-0 flex-1 py-2 font-sans text-text"
+          />
+        </View>
       </View>
       {hint && <Text className="font-sans text-text-secondary">{hint}</Text>}
       {error && <Alert>{error}</Alert>}

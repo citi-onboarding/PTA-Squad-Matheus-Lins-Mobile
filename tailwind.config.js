@@ -37,6 +37,7 @@ module.exports = {
       fontSize: {
         "display-mobile": textSize("display-mobile"),
         kpi: textSize("kpi-value"),
+        caption: textSize("caption"),
       },
       spacing: tokens.spacing,
       borderRadius: tokens.radius,

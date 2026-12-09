@@ -178,6 +178,18 @@ Red evidence (2026-12-09):
 - `app-providers` "gives navigation the dark canvas as its background" fails on a missing prerequisite ("Couldn't find a theme"), because no theme is provided yet. The route test `home-navigation` "paints navigation in the dark canvas, never the light default" carries the assertion: received backgrounds `["rgb(242, 242, 242)", "rgb(242, 242, 242)", "#1D0B3B8F", …]`, the light default under the translucent tab bar.
 - One new test passes before Green as a guard: "greets the manager by first name, without a time, before the first numbers".
 - `pnpm typecheck` and `eslint` on the changed tests are clean.
-- [ ] 8.3 Green.
+- [x] 8.3 Green.
+
+Green evidence (2026-12-09):
+
+- Dark navigation: `AppProviders` wraps the session in expo-router's `ThemeProvider` with `DarkTheme`, `background` and `card` in `canvas`, `text`, `hairline` borders, and `primary`. `src/app` is unchanged (R1).
+- Header: `ScreenHeader` gains `caption` above the title and drops `meta`, used only by Início. Início is titled "Esta semana"; `HOME_COPY.headerLine` builds "Olá, {first name}", " · Atualizado às HH:mm" once numbers exist, and " (sem conexão)" while the problem is offline. `text-caption` reads the `caption` typography token (R6).
+- Storage: `useWeeklyIndicators` shows the numbers, then stores them with the failure ignored; the session-generation guard still runs first (MH-08).
+- Tappable surfaces: a new `PressableCard` (control border, 0.98 press scale, `active:bg-surface-interactive`) backs the interactive `GlassCard` and `Card`; the secondary `Button` uses `border-control-border`.
+- `HeroCard` is `bg-glass-top` with `border-primary/30`; `KpiValue highlighted` draws the revenue in `text-primary`.
+- `RefreshControl` on Início and Risco gets `progressBackgroundColor={colors.surface}`.
+- `Input`: `bg-canvas-secondary` with `border-control-border`; on focus, a `border-focus` edge and an outer `border-primary-ring` ring, transparent otherwise so the layout does not move.
+- Test infrastructure: `renderAppSignedIn` waits for a header line that starts with the greeting, since the fetch time now follows it.
+- `pnpm exec jest --maxWorkers=1`: 24 suites and 224 tests pass; `pnpm typecheck`, `pnpm lint`, and `pnpm test:tooling` (29) clean.
 - [ ] 8.4 Refactor, rerun the gates, and update the change summary, `DESIGN.md` (native configuration and review record), ADR 0002 status, and the pull request text.
 - [ ] 8.5 Check by hand on web at two widths and, if a native build runs on this machine, on the Android emulator.
