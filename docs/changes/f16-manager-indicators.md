@@ -95,6 +95,29 @@ shipped moves to Midnight Radiance 2 mobile before the Sprint 3 delivery on
   - **Entrance on refresh.** MH-09 now matches design D6: items already shown
     never replay their entrance, and an item that first appears after a
     refresh may enter with it. No code change.
+- **Fixes from the second branch review** (tasks.md §8; the specifications
+  were updated first):
+  - **Dark navigation.** `AppProviders` gives navigation a dark theme with
+    `canvas` as background and card, so the translucent tab bar no longer
+    blends with React Navigation's light default (MH-09).
+  - **Header roles.** Início is titled "Esta semana"; the caption line above
+    it reads "Olá, Fernanda · Atualizado às 14:32" and ends with
+    " (sem conexão)" while offline. `ScreenHeader` gained `caption` and lost
+    `meta` (MH-06). This also removes the mid-word break of the greeting at
+    the largest font size.
+  - **Storage failure.** The home hook shows the fetched numbers before
+    storing them and ignores a storage failure, because the three reads decide
+    success (MH-07).
+  - **Tappable boundaries.** A shared `PressableCard` bounds tappable cards
+    with `control-border` and shrinks them to 0.98 while pressed; the secondary
+    `Button` uses `control-border` too (MH-09).
+  - **Hero, refresh, input.** The revenue card is glass with a yellow 30 %
+    border and a yellow amount; pull to refresh draws on `surface` on Android;
+    sign-in fields are `canvas-secondary` with a yellow ring on focus (MH-09,
+    MA-11).
+  - Left out by agreement with the task owner: the 55 ms cascade step stays
+    without a token (`DESIGN.md` defers it to the token adoption task), and
+    the Jest exit notice stays as recorded in tasks.md §4.
 
 ## Resulting behavior
 
@@ -167,6 +190,14 @@ shipped moves to Midnight Radiance 2 mobile before the Sprint 3 delivery on
 
 ## Validations executed
 
+Rerun on 2026-12-09 after the second review fixes (tasks.md §8):
+`pnpm verify` exit 0 with 24 suites and 224 tests; `pnpm test:coverage
+--maxWorkers=1` exit 0 with 96.57% statements and 92.73% branches; `pnpm
+build` exit 0. `pnpm run doctor` reports 19 of 20: newer SDK 58 patch versions
+were published after 2026-12-08 (`react-native-screens`, `expo`,
+`react-native`, and four Expo modules); no dependency changed, and the
+alignment is left to a separate `chore`. The run of 2026-12-08 follows.
+
 Run on 2026-12-08 on branch `feat/f16-manager-indicators` at `e704389`, after
 the review fixes. The TDD evidence for each phase is in `tasks.md` §2 to §4, §6,
 and §7.
@@ -237,7 +268,8 @@ and §7.
     native build.
   - The dark web page before the first view, which is checked in the exported
     markup and CSS above but was not watched in a browser.
-  - The review fixes on a device: they are covered by automated tests only.
+  - The review fixes on a device: they are covered by automated tests only,
+    except where the second-review manual check below says otherwise.
   - Names and values longer or larger than the seed data. Large values are
     covered by an automated test.
 
@@ -286,11 +318,15 @@ and §7.
 
 ## Implementation notes
 
-- **Known limitation, accepted by the task owner.** At the largest
-  accessibility font size, the `ScreenHeader` title wraps a long word
-  mid-word ("Fernand" / "a"). Nothing is clipped, so MH-09 holds. Capping
-  display titles with `maxFontSizeMultiplier`, as KPI values already do, is the
+- **Largest font size.** The first iOS check found the greeting, then the
+  display title, breaking "Fernand" / "a". The second review moved the
+  greeting into the caption line and made "Esta semana" the title, which
+  removes that break; a long single word in a display title could still wrap
+  mid-word, and capping display titles with `maxFontSizeMultiplier` stays the
   likely follow-up.
+- **Press scale in Jest.** Reanimated's Jest runtime keeps the live animated
+  style on `jestAnimatedStyle`; `test/tree.ts` `animatedScaleOf` reads it, so
+  the 0.98 press scale is asserted without a layout engine.
 - **Expo Go on the home Wi-Fi.** The iPhone reached Metro but not the API, and
   the bundle failed to load. The computer's firewall allowed Node. Joining the
   computer to the iPhone's hotspot solved it, which points at the router.

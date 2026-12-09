@@ -191,5 +191,13 @@ Green evidence (2026-12-09):
 - `Input`: `bg-canvas-secondary` with `border-control-border`; on focus, a `border-focus` edge and an outer `border-primary-ring` ring, transparent otherwise so the layout does not move.
 - Test infrastructure: `renderAppSignedIn` waits for a header line that starts with the greeting, since the fetch time now follows it.
 - `pnpm exec jest --maxWorkers=1`: 24 suites and 224 tests pass; `pnpm typecheck`, `pnpm lint`, and `pnpm test:tooling` (29) clean.
-- [ ] 8.4 Refactor, rerun the gates, and update the change summary, `DESIGN.md` (native configuration and review record), ADR 0002 status, and the pull request text.
+- [x] 8.4 Refactor, rerun the gates, and update the change summary, `DESIGN.md` (native configuration and review record), ADR 0002 status, and the pull request text.
+
+Refactor evidence (2026-12-09), behaviour unchanged:
+
+- `midnight.tsx`: `GLASS_SURFACE` and the tappable surface share one `GLASS_BASE`; the tappable surface stays private to the module.
+- `session-navigation.test.tsx`: the three waits for "Olá, Fernanda" match the start of the header line, so they no longer depend on the indicator reads failing.
+- Documentation: `DESIGN.md` § Native configuration records the applied dark `app.json`, the navigation theme, and the web page; the review record points the fonts at ADR 0002. ADR 0002 stays `proposed`: no dependency approval has been recorded. The change summary lists the second review fixes.
+- Gates: `pnpm verify` exit 0 (224 tests, tooling 29, OpenSpec 6 of 6, skills); `pnpm test:coverage --maxWorkers=1` exit 0 (96.57 % statements, 92.73 % branches, 95.45 % functions, 97.81 % lines); `pnpm build` exit 0 (Android 4026, iOS 4030, web 3617 modules); `pnpm format:check` reports only `.vscode/settings.json`. The Jest exit notice still prints in the parallel run only.
+- `pnpm run doctor`: 19 of 20. "Check that packages match versions required by installed Expo SDK" now fails on newer SDK 58 patches published after 2026-12-08 (`react-native-screens` ~4.31.0 against 4.30.1, `expo` ~58.1.2 against 58.1.1, `react-native` 0.88.2 against 0.88.1, and four Expo modules). No dependency changed in this section; aligning them is a separate `chore` with its own native build.
 - [ ] 8.5 Check by hand on web at two widths and, if a native build runs on this machine, on the Android emulator.

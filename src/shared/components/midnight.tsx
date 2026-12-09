@@ -54,16 +54,16 @@ export function ScreenHeader({
   );
 }
 
+const GLASS_BASE = "rounded-card-compact border bg-glass-top p-4";
+
 /** The glass surface of every Midnight Radiance 2 card and panel. */
-export const GLASS_SURFACE =
-  "rounded-card-compact border border-hairline bg-glass-top p-4";
+export const GLASS_SURFACE = `${GLASS_BASE} border-hairline`;
 
 /**
  * A tappable glass card: bounded by the control border, never by the
  * hairline alone (`DESIGN.md` § Card, MH-09).
  */
-export const TAPPABLE_GLASS_SURFACE =
-  "min-h-12 rounded-card-compact border border-control-border bg-glass-top p-4 active:bg-surface-interactive";
+const TAPPABLE_GLASS_SURFACE = `min-h-12 ${GLASS_BASE} border-control-border active:bg-surface-interactive`;
 
 /** A pressable card that shrinks to 0.98 while pressed (MH-09). */
 export function PressableCard({
