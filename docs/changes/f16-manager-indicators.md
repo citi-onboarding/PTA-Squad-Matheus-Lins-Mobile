@@ -261,6 +261,24 @@ and §7.
     After the fix it stays at the top right at 393, 440, and 360
     ([web-11](assets/f16-manager-indicators/web-11-393-risk-fixed.png) to
     [web-13](assets/f16-manager-indicators/web-13-360-risk-fixed.png)).
+- **Manual check of the second review fixes on web** (2026-12-09): run by the
+  task owner in Chrome device mode from a static export against the local
+  backend, with screenshots at 393 px; the task owner reports the same checks
+  passed at the other widths.
+  - Dark tab bar, "Esta semana" title with "Olá, Fernanda · Atualizado às
+    14:54" above it, the yellow revenue card, and the control border on the
+    at-risk card and Atualizar ([web-14](assets/f16-manager-indicators/web-14-393-home-second-review.png)).
+  - Risco with the control border on Atualizar
+    ([web-15](assets/f16-manager-indicators/web-15-393-risk-second-review.png)).
+  - Sign-in fields on `canvas-secondary` with the control border
+    ([web-16](assets/f16-manager-indicators/web-16-393-sign-in-fields.png)), and the offline sign-in
+    banner ([web-17](assets/f16-manager-indicators/web-17-393-sign-in-offline.png)).
+  - Offline in DevTools: "Olá, Fernanda · Atualizado às 15:06 (sem conexão)"
+    with the stored numbers and the banner
+    ([web-18](assets/f16-manager-indicators/web-18-393-home-offline-header.png)), and Risco asking to
+    retry ([web-19](assets/f16-manager-indicators/web-19-393-risk-offline.png)).
+  - The focus ring, the press scale, and the largest browser zoom were checked
+    without a screenshot.
 - **Not tested by hand, a point of attention for review.** `tasks.md` 5.3
   stays open because `AGENTS.md` asks for Android and web:
   - Android and TalkBack, because the team lead moved the check to the iPhone.
@@ -268,8 +286,8 @@ and §7.
     native build.
   - The dark web page before the first view, which is checked in the exported
     markup and CSS above but was not watched in a browser.
-  - The review fixes on a device: they are covered by automated tests only,
-    except where the second-review manual check below says otherwise.
+  - The review fixes on a device: they are covered by automated tests, and the
+    second review fixes were checked by hand on web only.
   - Names and values longer or larger than the seed data. Large values are
     covered by an automated test.
 

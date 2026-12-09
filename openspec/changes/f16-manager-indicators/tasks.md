@@ -200,4 +200,10 @@ Refactor evidence (2026-12-09), behaviour unchanged:
 - Documentation: `DESIGN.md` § Native configuration records the applied dark `app.json`, the navigation theme, and the web page; the review record points the fonts at ADR 0002. ADR 0002 stays `proposed`: no dependency approval has been recorded. The change summary lists the second review fixes.
 - Gates: `pnpm verify` exit 0 (224 tests, tooling 29, OpenSpec 6 of 6, skills); `pnpm test:coverage --maxWorkers=1` exit 0 (96.57 % statements, 92.73 % branches, 95.45 % functions, 97.81 % lines); `pnpm build` exit 0 (Android 4026, iOS 4030, web 3617 modules); `pnpm format:check` reports only `.vscode/settings.json`. The Jest exit notice still prints in the parallel run only.
 - `pnpm run doctor`: 19 of 20. "Check that packages match versions required by installed Expo SDK" now fails on newer SDK 58 patches published after 2026-12-08 (`react-native-screens` ~4.31.0 against 4.30.1, `expo` ~58.1.2 against 58.1.1, `react-native` 0.88.2 against 0.88.1, and four Expo modules). No dependency changed in this section; aligning them is a separate `chore` with its own native build.
-- [ ] 8.5 Check by hand on web at two widths and, if a native build runs on this machine, on the Android emulator.
+- [x] 8.5 Check by hand on web at two widths and, if a native build runs on this machine, on the Android emulator.
+
+Manual check (2026-12-09), web only; Android stays open under 5.3:
+
+- Static export built with `EXPO_PUBLIC_API_URL=http://localhost:3001` (the `.env` still holds an old network address) and served with `pnpm exec expo serve --port 8081`, against the local backend; the task owner checked it in Chrome device mode.
+- Passed, with screenshots at 393 (`web-14` to `web-19`): dark tab bar; "Esta semana" title with the greeting and fetch time above it; yellow revenue card; control border on the at-risk card, Atualizar, and the sign-in fields; offline header "(sem conexão)" with the stored numbers and banner; Risco offline. The task owner reports the other width, the focus ring, the press scale, and the largest browser zoom also passed, without screenshots.
+- No defect found. Not run: the Android emulator (no native build attempted on this machine).
