@@ -9,7 +9,8 @@ starting offline) SHALL follow Midnight Radiance 2 mobile (`DESIGN.md`), with
 light status bar content and the dark interface style. When the operating
 system asks for reduced motion, they SHALL show the same information without
 animation. Text SHALL scale with the system font size and MUST NOT be clipped
-at the largest size.
+at the largest size. Sign-in fields SHALL be filled with `#1D0B3B` and bounded
+by `#9276C5`; a focused field SHALL show a yellow focus ring.
 
 #### Scenario: Dark splash
 
@@ -21,6 +22,12 @@ at the largest size.
 
 - **WHEN** the app opens in a browser, before the first view has rendered
 - **THEN** the page background is `#15072B`, not the browser's default white
+
+#### Scenario: Focused field
+
+- **WHEN** the manager focuses the e-mail field on sign-in
+- **THEN** the field shows the yellow focus ring, and the ring goes away when
+  the field loses focus
 
 #### Scenario: Reduced motion on sign-in
 

@@ -148,3 +148,21 @@ Refactor evidence (2026-12-08), behaviour unchanged:
 - Mutation check: without `bg-canvas` in `+html.tsx` the moved test fails (1 failed, 3 passed); restored, 4 of 4 pass.
 - `pnpm exec jest --maxWorkers=1`: 24 suites and 211 tests pass; `pnpm typecheck` and `pnpm lint` clean.
 - Gates rerun at `e704389`: `pnpm verify` exit 0 (211 tests, tooling 29, OpenSpec 6 of 6, skills); `pnpm test:coverage --maxWorkers=1` exit 0 (95.76 % statements, 92.12 % branches); `pnpm build` exit 0, with `<html class="bg-canvas">` in `dist/index.html`; `pnpm run doctor` 20 of 20; `pnpm format:check` reports only `.vscode/settings.json`. The change summary records the review fixes.
+
+## 8. Second review fixes (2026-12-09)
+
+The second branch review found four medium and several minor issues. Scope agreed with the task owner: items 1 to 7 below. The 55 ms cascade step stays without a token (`DESIGN.md` defers it to the token adoption task), and the pre-existing Jest exit notice stays as recorded in section 4. 5.3 stays open for Android.
+
+1. Light tab bar: no dark navigation theme, so the translucent bar blends with React Navigation's light default background.
+2. Home header roles inverted: the greeting is the title; "Esta semana" must be the title, with the greeting and fetch time in caption plus " (sem conexão)" offline.
+3. A failure to store the snapshot discards numbers that arrived correctly.
+4. Tappable elements bounded only by the hairline: the at-risk card, the interactive `Card`, and the secondary `Button`.
+5. `HeroCard` off-design: glass fill, primary 30 % border, value in primary.
+6. Android pull to refresh without `progressBackgroundColor`.
+7. `Input` fill and focus ring off-design.
+
+- [x] 8.1 Update the specifications: MH-06 header line and title, MH-07 "Numbers cannot be stored", MH-09 dark navigation background, tappable boundaries, highlighted revenue, and refresh indicator on Android; MA-11 field fill and focus ring.
+- [ ] 8.2 Red: one failing test per new or changed scenario; record the evidence.
+- [ ] 8.3 Green.
+- [ ] 8.4 Refactor, rerun the gates, and update the change summary, `DESIGN.md` (native configuration and review record), ADR 0002 status, and the pull request text.
+- [ ] 8.5 Check by hand on web at two widths and, if a native build runs on this machine, on the Android emulator.

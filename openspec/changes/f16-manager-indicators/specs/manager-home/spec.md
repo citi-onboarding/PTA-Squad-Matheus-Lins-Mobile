@@ -174,8 +174,11 @@ its own line.
 The home view and Risco SHALL fetch their data again from the portal API when
 the manager pulls to refresh on Android and iOS, or uses the "Atualizar"
 action, offered on every platform. While refreshing, "Buscando no servidor do
-portal…" SHALL be shown. The home view SHALL show "Atualizado às HH:mm" with
-the local time of the last successful fetch.
+portal…" SHALL be shown. The home view SHALL be titled "Esta semana" and,
+below the title, SHALL show the line "Olá, {first name} · Atualizado às
+HH:mm" with the local time of the last successful fetch. While the last fetch
+failed for lack of connection, the line SHALL end with " (sem conexão)".
+Before any numbers have been loaded, the line SHALL be "Olá, {first name}".
 
 #### Scenario: Refresh the home numbers
 
@@ -190,8 +193,21 @@ the local time of the last successful fetch.
 
 #### Scenario: Fetch time
 
-- **WHEN** the numbers are fetched at 14:32 local time
-- **THEN** "Atualizado às 14:32" is shown
+- **WHEN** the manager Fernanda Lima's numbers are fetched at 14:32 local
+  time
+- **THEN** "Olá, Fernanda · Atualizado às 14:32" is shown below the title
+  "Esta semana", which screen readers read as the heading
+
+#### Scenario: Fetch time without a connection
+
+- **WHEN** the numbers stored at 14:32 are shown and the new fetch fails for
+  lack of connection
+- **THEN** "Olá, Fernanda · Atualizado às 14:32 (sem conexão)" is shown
+
+#### Scenario: Greeting before the first numbers
+
+- **WHEN** no numbers have been loaded yet
+- **THEN** "Olá, Fernanda" is shown, with no fetch time
 
 ### Requirement: MH-07 Last numbers without a connection
 
@@ -200,7 +216,9 @@ numbers and the time they were fetched, and nothing else: no customer name or
 list. When a fetch fails, the home view SHALL keep showing the last numbers
 with a banner. A fetch succeeds only when all three indicator requests
 succeed. When the stored numbers cannot be read from the device, the app SHALL
-treat them as absent and fetch the numbers as usual.
+treat them as absent and fetch the numbers as usual. When the fetched numbers
+cannot be stored on the device, the fetch still succeeds: the new numbers SHALL
+be shown without a banner.
 
 - No connection: "Sem conexão. Mostrando os últimos números, buscados em
   dd/MM/yyyy HH:mm."
@@ -255,6 +273,13 @@ treat them as absent and fetch the numbers as usual.
 - **THEN** the fetched numbers are shown and the view does not stay on
   "Buscando os números…"
 
+#### Scenario: Numbers cannot be stored
+
+- **WHEN** the portal API answers all three requests but storing the numbers
+  fails on the device
+- **THEN** the fetched numbers and their fetch time are shown and no failure
+  banner is shown
+
 #### Scenario: Only numbers are stored
 
 - **WHEN** a fetch succeeds
@@ -302,6 +327,15 @@ at the largest size. Amounts and counts SHALL use tabular figures. TalkBack and
 VoiceOver SHALL read the fetch time, the offline banner, each band, and the
 selected tab.
 
+Behind the tab bar and every signed-in view the background SHALL be the dark
+canvas `#15072B` on Android, iOS, and web, never a light colour. Every
+tappable card and every secondary action SHALL be bounded by the control
+border `#9276C5`, not only by the decorative hairline, and a tappable card
+SHALL shrink to 0.98 of its size while pressed (none with reduced motion). The
+weekly revenue card SHALL be the only highlighted card: glass fill, a border
+in yellow at 30 %, and its amount in yellow `#FFD800`. On Android, the
+pull-to-refresh indicator SHALL be drawn on the dark surface `#291256`.
+
 #### Scenario: Reduced motion
 
 - **WHEN** reduced motion is on and the home view or Risco opens
@@ -317,3 +351,26 @@ selected tab.
 
 - **WHEN** the offline banner is shown
 - **THEN** it is exposed to screen readers as an alert with its full text
+
+#### Scenario: Dark behind the tab bar
+
+- **WHEN** a signed-in view opens on any platform
+- **THEN** the navigation background under the tab bar and the views is
+  `#15072B`
+
+#### Scenario: Tappable boundaries
+
+- **WHEN** the home view shows the at-risk card and the "Atualizar" action
+- **THEN** both are bounded by `#9276C5`, and the card shrinks to 0.98 while
+  pressed
+
+#### Scenario: Highlighted revenue
+
+- **WHEN** the weekly revenue is shown
+- **THEN** its card has the yellow 30 % border on the glass fill and the
+  amount is drawn in `#FFD800`
+
+#### Scenario: Refresh indicator on Android
+
+- **WHEN** the manager pulls to refresh on Android
+- **THEN** the indicator is yellow on `#291256`
