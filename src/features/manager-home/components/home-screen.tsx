@@ -2,6 +2,8 @@ import { router } from "expo-router";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useTabBarClearance } from "@/shared/floating-tab-bar";
+
 import { useSession } from "@/providers";
 import type { IndicatorSnapshot } from "@/services/storage";
 import {
@@ -38,10 +40,15 @@ export function HomeScreen() {
   const firstName = user?.name.trim().split(/\s+/)[0] ?? "";
   const { numbers, phase, problem, refresh } = useWeeklyIndicators();
 
+  const clearance = useTabBarClearance();
+
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
       <ScrollView
         contentContainerClassName="gap-4 px-4 py-4"
+        // MH-10: the last item stays above the floating tab bar.
+        contentContainerStyle={{ paddingBottom: clearance }}
+        scrollIndicatorInsets={{ bottom: clearance }}
         refreshControl={
           <RefreshControl
             refreshing={phase === "refreshing"}
