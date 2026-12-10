@@ -5,12 +5,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
 import { HttpError, configureAuth } from "@/services/http";
 import { type AuthUser, authApi } from "@/services/session";
-import { sessionToken } from "@/services/storage";
+import { indicatorSnapshot, sessionToken } from "@/services/storage";
 
 /**
  * The manager's session as the whole app sees it (manager-auth MA-01,
@@ -30,6 +31,11 @@ export type Session = {
   signOut: () => Promise<void>;
   /** Checks the stored session again, for example after going offline. */
   retry: () => Promise<void>;
+  /**
+   * Changes as soon as a session starts to end, before anything is deleted.
+   * Work started under one value must not store data once it differs (MH-08).
+   */
+  sessionGeneration: () => number;
 };
 
 const SessionContext = createContext<Session | null>(null);
@@ -44,8 +50,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user: null,
   });
 
+  const generation = useRef(0);
+  const sessionGeneration = useCallback(() => generation.current, []);
+
+  // The single end of a session: Sair and every 401 (MA-07, MH-08).
   const endLocally = useCallback(async () => {
-    await sessionToken.delete();
+    generation.current += 1;
+    await Promise.all([sessionToken.delete(), indicatorSnapshot.delete()]);
     setState({ status: "signedOut", user: null });
   }, []);
 
@@ -101,8 +112,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [endLocally]);
 
   const value = useMemo<Session>(
-    () => ({ ...state, signIn, signOut, retry: check }),
-    [state, signIn, signOut, check],
+    () => ({ ...state, signIn, signOut, retry: check, sessionGeneration }),
+    [state, signIn, signOut, check, sessionGeneration],
   );
 
   return (

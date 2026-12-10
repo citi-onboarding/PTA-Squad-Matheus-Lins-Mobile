@@ -67,7 +67,7 @@ describe("app start (MA-05, MA-06, MH-04)", () => {
 
     const app = await renderApp("/");
 
-    expect(await screen.findByText("Olá, Fernanda")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Olá, Fernanda/)).toBeOnTheScreen();
     expect(app.getPathname()).toBe("/");
   });
 
@@ -98,7 +98,7 @@ describe("app start (MA-05, MA-06, MH-04)", () => {
       screen.getByRole("button", { name: "Tentar novamente" }),
     );
 
-    expect(await screen.findByText("Olá, Fernanda")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Olá, Fernanda/)).toBeOnTheScreen();
   });
 });
 
@@ -110,7 +110,7 @@ describe("sign-in and sign-out (MA-01, MA-04, MA-07, MA-08, MH-03)", () => {
 
     await signInAs(MANAGER.email);
 
-    expect(await screen.findByText("Olá, Fernanda")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Olá, Fernanda/)).toBeOnTheScreen();
     expect(app.getPathname()).toBe("/");
     expect(screen.getByLabelText(/^Início/)).toBeSelected();
   });

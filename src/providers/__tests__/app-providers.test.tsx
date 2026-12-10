@@ -1,4 +1,5 @@
 import * as SplashScreen from "expo-splash-screen";
+import { useTheme } from "expo-router";
 import * as SystemUI from "expo-system-ui";
 import { Text } from "react-native";
 
@@ -36,6 +37,24 @@ describe("AppProviders", () => {
     await waitFor(() =>
       expect(SystemUI.setBackgroundColorAsync).toHaveBeenCalledWith("#15072B"),
     );
+  });
+
+  // manager-home MH-09, scenario "Dark behind the tab bar": navigation paints
+  // its own background under the translucent tab bar and every view.
+  it("gives navigation the dark canvas as its background", async () => {
+    function NavigationColors() {
+      const { dark, colors } = useTheme();
+      return (
+        <Text>{`${String(dark)} ${String(colors.background)} ${String(colors.card)}`}</Text>
+      );
+    }
+    await render(
+      <AppProviders initialMetrics={TEST_METRICS}>
+        <NavigationColors />
+      </AppProviders>,
+    );
+
+    expect(await screen.findByText("true #15072B #15072B")).toBeOnTheScreen();
   });
 
   it("hides the splash screen once the fonts have loaded", async () => {

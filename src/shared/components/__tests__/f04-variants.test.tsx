@@ -1,4 +1,5 @@
 import { fireEvent, renderWithProviders, screen } from "@test/render";
+import { animatedScaleOf, classesOf, holdPress, hostNodes } from "@test/tree";
 
 import { Alert, Input, StatusBadge, Toast } from "../workspace-controls";
 import { Card } from "../workspace-records";
@@ -59,4 +60,47 @@ it("supports disabled and read-only inputs with independent help", async () => {
   const field = screen.getByLabelText("Valor");
   expect(field).toHaveProp("editable", false);
   expect(field).toHaveProp("accessibilityHint", "Valor fornecido pelo ERP");
+});
+
+// Midnight Radiance 2: the hairline is never the only boundary of something
+// tappable (DESIGN.md § Card).
+it("bounds an interactive card with the control border and shrinks it to 0.98 while pressed", async () => {
+  const props = { onActivate: jest.fn() };
+  await renderWithProviders(
+    <Card {...props}>
+      <StatusBadge label="Abrir detalhes" />
+    </Card>,
+  );
+  const card = screen.getByRole("button", { name: "Abrir detalhes" });
+  expect(classesOf(card)).toContain("border-control-border");
+  expect(classesOf(card)).not.toContain("border-hairline");
+
+  await holdPress(card);
+
+  expect(
+    animatedScaleOf(screen.getByRole("button", { name: "Abrir detalhes" })),
+  ).toBe(0.98);
+});
+
+// manager-auth MA-11, scenario "Focused field".
+it("fills an input with canvas-secondary and rings it in yellow while focused", async () => {
+  await renderWithProviders(<Input label="E-mail" />);
+  const ringed = () =>
+    hostNodes().filter((node) =>
+      classesOf(node).includes("border-primary-ring"),
+    );
+  expect(
+    hostNodes().some(
+      (node) =>
+        classesOf(node).includes("bg-canvas-secondary") &&
+        classesOf(node).includes("border-control-border"),
+    ),
+  ).toBe(true);
+  expect(ringed()).toHaveLength(0);
+
+  await fireEvent(screen.getByLabelText("E-mail"), "focus");
+  expect(ringed()).toHaveLength(1);
+
+  await fireEvent(screen.getByLabelText("E-mail"), "blur");
+  expect(ringed()).toHaveLength(0);
 });

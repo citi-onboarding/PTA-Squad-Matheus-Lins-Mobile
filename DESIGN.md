@@ -546,18 +546,19 @@ Mobile owns the canonical `src/styles/tokens.json`. The web pins a mobile commit
   - The web `stagger-step` (55 ms) has no token yet; the cascade uses 55 ms until the adoption task adds it.
 - A token change is a normal task (spec, TDD, PR). It is not part of this document.
 
-## Native configuration to review
+## Native configuration
 
-These are outside the token file and need a new native build (`AGENTS.md`):
+These are outside the token file and need a new native build (`AGENTS.md`). Applied in `f16-manager-indicators` (manager-auth MA-11):
 
 - `app.json`:
-  - `splash.backgroundColor` is `#F5F5F5`;
-  - `android.adaptiveIcon.backgroundColor` is `#FFFFFF`;
-  - `userInterfaceStyle` is `automatic`.
+  - `splash.backgroundColor` is `canvas` `#15072B`;
+  - `android.adaptiveIcon.backgroundColor` is `canvas` `#15072B`;
+  - `userInterfaceStyle` is `"dark"`.
 
-  With a dark-only theme, this can show a light splash before the purple app (`SystemUI.setBackgroundColorAsync(colors.canvas)` already covers the gap after the splash). Recommended values: `canvas` `#15072B` for both backgrounds and `"dark"` for the interface style.
+  `SystemUI.setBackgroundColorAsync(colors.canvas)` covers the gap after the splash, and the navigation theme paints `canvas` under every view and the translucent tab bar.
 
 - Status bar: light content on `canvas`.
+- Web: `src/app/+html.tsx` paints `canvas` on `<html>` before the first view.
 
 ## Verification before calling it done
 
@@ -579,9 +580,9 @@ These are outside the token file and need a new native build (`AGENTS.md`):
 | Midnight Radiance 2 (web `DESIGN.md`) | Approved by Matheus (manager) on 2026-12-05, web PR #13 and web ADR 0003                                                        |
 | This mobile edition                   | Written 2026-12-04 by Thiago; aligned with the approved values and tokens on 2026-12-07 in pull request #6, reviewed by Matheus |
 | Client review (Sofia B.)              | Pending                                                                                                                         |
-| New fonts (Bricolage, Inter 700/800)  | Pending dependency approval and an ADR                                                                                          |
+| New fonts (Bricolage, Inter 700/800)  | Installed in `f16-manager-indicators`; recorded in ADR 0002, still `proposed` until the dependency approval is recorded         |
 | Blur / linear gradient / haptics      | Not adopted. Solid colours + `react-native-svg` cover the design.                                                               |
-| `app.json` splash and icon colours    | Recommended change, needs a native build                                                                                        |
+| `app.json` splash and icon colours    | Applied in `f16-manager-indicators`; needs a native build, not yet seen on a device                                             |
 | Reduced motion                        | Follows the OS (PM decision)                                                                                                    |
 
 ## Do's and Don'ts

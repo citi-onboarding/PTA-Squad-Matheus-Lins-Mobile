@@ -29,9 +29,12 @@ export default function AppLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors["text-secondary"],
+        // Midnight Radiance 2: glass bar, 48 px targets, tinted active tab.
+        tabBarActiveBackgroundColor: colors["primary-tint"],
+        tabBarItemStyle: { minHeight: 48 },
         tabBarStyle: {
-          backgroundColor: colors["canvas-secondary"],
-          borderTopColor: colors.divider,
+          backgroundColor: colors["glass-bottom"],
+          borderTopColor: colors.hairline,
         },
       }}
     >

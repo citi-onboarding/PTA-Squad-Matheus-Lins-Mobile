@@ -1,14 +1,22 @@
 import {
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from "@expo-google-fonts/bricolage-grotesque";
+import {
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
 } from "@expo-google-fonts/inter";
 import {
   Manrope_600SemiBold,
   Manrope_700Bold,
 } from "@expo-google-fonts/manrope";
 import { useFonts } from "expo-font";
+import { DarkTheme, type Theme, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { type ReactNode, useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -32,6 +40,23 @@ import { SessionProvider } from "./session-provider";
 
 SplashScreen.preventAutoHideAsync();
 
+/**
+ * Navigation paints its own background under every view and under the
+ * translucent tab bar; without a theme it is React Navigation's light default
+ * (manager-home MH-09, scenario "Dark behind the tab bar").
+ */
+const navigationTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.primary,
+    background: colors.canvas,
+    card: colors.canvas,
+    text: colors.text,
+    border: colors.hairline,
+  },
+};
+
 export type AppProvidersProps = {
   children: ReactNode;
   /**
@@ -49,8 +74,12 @@ export function AppProviders({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
     Manrope_600SemiBold,
     Manrope_700Bold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
   });
 
   useEffect(() => {
@@ -76,7 +105,11 @@ export function AppProviders({
         <SafeAreaView className="flex-1" edges={["top", "bottom"]}>.
       */}
       <SafeAreaProvider initialMetrics={initialMetrics}>
-        <SessionProvider>{children}</SessionProvider>
+        {/* Light content on the dark canvas (MA-11). */}
+        <StatusBar style="light" />
+        <ThemeProvider value={navigationTheme}>
+          <SessionProvider>{children}</SessionProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

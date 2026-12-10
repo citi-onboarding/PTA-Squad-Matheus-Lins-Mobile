@@ -1,4 +1,5 @@
 import { fireEvent, renderWithProviders, screen } from "@test/render";
+import { classesOf } from "@test/tree";
 
 import { Button } from "../button";
 
@@ -57,4 +58,14 @@ describe("MW-02 busy action", () => {
 
     expect(onPress).not.toHaveBeenCalled();
   });
+});
+
+// Midnight Radiance 2: the hairline is never the only boundary of something
+// tappable (manager-home MH-09, scenario "Tappable boundaries").
+it("bounds the secondary button with the control border", async () => {
+  await renderWithProviders(<Button label="Atualizar" variant="secondary" />);
+
+  const button = screen.getByRole("button", { name: "Atualizar" });
+  expect(classesOf(button)).toContain("border-control-border");
+  expect(classesOf(button)).not.toContain("border-hairline");
 });

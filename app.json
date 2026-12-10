@@ -5,7 +5,7 @@
     "scheme": "distriluxgestao",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "icon": "./assets/images/icon.png",
     "ios": {
       "supportsTablet": true,
@@ -15,12 +15,13 @@
       "package": "br.org.citi.distrilux",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#15072B"
       },
       "predictiveBackGestureEnabled": false
     },
     "androidStatusBar": {
-      "translucent": true
+      "translucent": true,
+      "barStyle": "light-content"
     },
     "web": {
       "output": "static",
@@ -35,7 +36,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#F5F5F5"
+          "backgroundColor": "#15072B"
         }
       ],
       "expo-status-bar",

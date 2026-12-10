@@ -23,19 +23,22 @@ export function SessionGate({ children }: { children: ReactNode }) {
 
   if (status === "offline") {
     return (
-      <SafeAreaView className="flex-1 justify-center gap-4 bg-canvas px-4">
-        <View className="gap-2">
-          <Text
-            accessibilityRole="header"
-            className="font-title text-2xl text-text"
-          >
-            Sem conexão
-          </Text>
-          <Text className="font-sans text-text-secondary">
-            Verifique sua internet e tente novamente.
-          </Text>
+      <SafeAreaView className="flex-1 justify-center bg-canvas">
+        {/* Spacing on an inner view: on web the safe-area padding wins. */}
+        <View className="gap-4 px-4">
+          <View className="gap-2">
+            <Text
+              accessibilityRole="header"
+              className="font-display text-display-mobile tracking-tight text-text"
+            >
+              Sem conexão
+            </Text>
+            <Text className="font-sans text-text-secondary">
+              Verifique sua internet e tente novamente.
+            </Text>
+          </View>
+          <Button label="Tentar novamente" onPress={retry} />
         </View>
-        <Button label="Tentar novamente" onPress={retry} />
       </SafeAreaView>
     );
   }

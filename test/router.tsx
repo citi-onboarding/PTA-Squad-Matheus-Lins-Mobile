@@ -27,7 +27,8 @@ export async function renderAppSignedIn(fetchMock: jest.Mock) {
   await sessionToken.set("token-1");
   fetchMock.mockResolvedValueOnce(meResponse(MANAGER));
   const app = await renderApp("/");
-  await screen.findByText(`Olá, ${MANAGER.name.split(" ")[0]}`);
+  // The header line starts with the greeting; the fetch time may follow.
+  await screen.findByText(new RegExp(`^Olá, ${MANAGER.name.split(" ")[0]}`));
   return app;
 }
 

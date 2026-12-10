@@ -1,10 +1,11 @@
 import { Wallet } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { colors } from "@/styles/tokens";
 
 import { Button } from "./button";
+import { GLASS_SURFACE, PressableCard } from "./midnight";
 import { StatusBadge } from "./workspace-controls";
 
 export type Row = { label: string; cents: number };
@@ -24,22 +25,10 @@ export function Card({
   onActivate?: () => void;
 }) {
   if (onActivate) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={onActivate}
-        className="min-h-12 rounded-card border border-control-border bg-surface p-4 active:bg-surface-interactive"
-      >
-        {children}
-      </Pressable>
-    );
+    return <PressableCard onPress={onActivate}>{children}</PressableCard>;
   }
 
-  return (
-    <View className="min-w-0 gap-4 rounded-card border border-divider bg-surface p-4">
-      {children}
-    </View>
-  );
+  return <View className={`min-w-0 gap-4 ${GLASS_SURFACE}`}>{children}</View>;
 }
 
 export function ResponsiveTable({

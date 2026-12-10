@@ -10,6 +10,9 @@ module.exports = {
 
   setupFilesAfterEnv: ["<rootDir>/test/setup.ts"],
 
+  // Reanimated's Jest resolver, plus one Gesture Handler module; see the file.
+  resolver: "<rootDir>/test/resolver.js",
+
   // Jest 30 also matches `.mjs` test files. The repository tooling tests in
   // tests/tooling/ run with `node --test` (`pnpm test:tooling`), not Jest.
   testPathIgnorePatterns: ["/node_modules/", "<rootDir>/tests/tooling/"],

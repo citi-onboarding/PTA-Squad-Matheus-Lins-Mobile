@@ -4,8 +4,8 @@ date: 2026-12-01
 owners: []
 tags: [f16, us-016, us-001, rn-08, rn-14, auth, manager-home]
 related_specs:
-  - openspec/changes/f16-manager-access/specs/manager-auth/spec.md
-  - openspec/changes/f16-manager-access/specs/manager-home/spec.md
+  - openspec/changes/archive/2026-12-07-f16-manager-access/specs/manager-auth/spec.md
+  - openspec/changes/archive/2026-12-07-f16-manager-access/specs/manager-home/spec.md
 related_adrs: [Backend ADR-0005, ADR-0001]
 ---
 

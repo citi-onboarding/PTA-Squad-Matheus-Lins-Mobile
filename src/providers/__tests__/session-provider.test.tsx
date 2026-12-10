@@ -14,7 +14,7 @@ import { jsonResponse, mockFetch } from "@test/mocks/http";
 import { act, renderHook, waitFor } from "@test/render";
 
 import { httpClient } from "@/services/http";
-import { sessionToken } from "@/services/storage";
+import { indicatorSnapshot, sessionToken } from "@/services/storage";
 
 import { SessionProvider, useSession } from "../session-provider";
 
@@ -243,5 +243,63 @@ describe("session end (MA-07, MA-08)", () => {
 
     expect(result.current.status).toBe("signedOut");
     await expect(sessionToken.get()).resolves.toBeNull();
+  });
+});
+
+describe("stored numbers end with the session (MH-08)", () => {
+  const SNAPSHOT = {
+    revenue: {
+      totalCents: 1234567,
+      variationCents: 123456,
+      variationPercent: 11.1,
+    },
+    overdueCount: 7,
+    risk: { high: 3, medium: 9 },
+    fetchedAt: "2026-12-07T17:32:00.000Z",
+  };
+
+  it("deletes the stored numbers when the manager signs out", async () => {
+    const result = await mountSignedIn();
+    await indicatorSnapshot.set(SNAPSHOT);
+    fetchMock.mockResolvedValueOnce(jsonResponse(null, { status: 204 }));
+
+    await act(() => result.current.signOut());
+
+    await expect(indicatorSnapshot.get()).resolves.toBeNull();
+  });
+
+  it("deletes the stored numbers when a request is answered with 401", async () => {
+    const result = await mountSignedIn();
+    await indicatorSnapshot.set(SNAPSHOT);
+    fetchMock.mockResolvedValueOnce(problemResponse(401));
+
+    await act(async () => {
+      await httpClient.get("/dashboard/weekly-revenue").catch(() => undefined);
+    });
+
+    await waitFor(() => expect(result.current.status).toBe("signedOut"));
+    await expect(indicatorSnapshot.get()).resolves.toBeNull();
+  });
+
+  it("deletes the stored numbers when the stored session is rejected at start", async () => {
+    await sessionToken.set("token-1");
+    await indicatorSnapshot.set(SNAPSHOT);
+    fetchMock.mockResolvedValueOnce(problemResponse(401));
+
+    const result = await mountSession();
+
+    await waitFor(() => expect(result.current.status).toBe("signedOut"));
+    await expect(indicatorSnapshot.get()).resolves.toBeNull();
+  });
+
+  it("keeps the stored numbers when the app starts offline", async () => {
+    await sessionToken.set("token-1");
+    await indicatorSnapshot.set(SNAPSHOT);
+    fetchMock.mockRejectedValueOnce(networkFailure());
+
+    const result = await mountSession();
+
+    await waitFor(() => expect(result.current.status).toBe("offline"));
+    await expect(indicatorSnapshot.get()).resolves.toEqual(SNAPSHOT);
   });
 });
