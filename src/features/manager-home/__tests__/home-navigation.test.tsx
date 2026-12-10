@@ -20,9 +20,10 @@ import {
   renderAppSignedIn,
   screen,
 } from "@test/router";
-import { hostNodes } from "@test/tree";
+import { type HostNode, hostNodes } from "@test/tree";
 import { DefaultTheme } from "expo-router";
 import {
+  PixelRatio,
   Platform,
   type StyleProp,
   StyleSheet,
@@ -30,7 +31,7 @@ import {
 } from "react-native";
 
 import { indicatorSnapshot } from "@/services/storage";
-import { colors } from "@/styles/tokens";
+import { colors, radius } from "@/styles/tokens";
 
 /**
  * manager-home MH-03 and MH-08 through the real route tree: the Início,
@@ -211,5 +212,113 @@ describe("stored numbers end with the session (MH-08)", () => {
 
     expect(await screen.findByText(OFFLINE_NO_DATA)).toBeOnTheScreen();
     expect(screen.queryAllByText(/R\$|%/)).toHaveLength(0);
+  });
+});
+
+// MH-10 (manager request of 2026-12-10): the tab bar floats as a pill.
+describe("floating tab bar (MH-10)", () => {
+  const PILL = Number.parseInt(radius.pill, 10);
+
+  const styleOf = (node: { props: Record<string, unknown> }) =>
+    StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {};
+
+  /** The bar: the parent of the library "tablist", and its four tab slots. */
+  const barNode = () => {
+    const visit = (
+      node: HostNode | string,
+      parent: HostNode | null,
+    ): { bar: HostNode; slots: HostNode[] } | null => {
+      if (typeof node === "string") return null;
+      if (node.props.role === "tablist" && parent)
+        return {
+          bar: parent,
+          slots: (node.children ?? []).filter(
+            (child): child is HostNode => typeof child !== "string",
+          ),
+        };
+      for (const child of node.children ?? []) {
+        const found = visit(child, node);
+        if (found) return found;
+      }
+      return null;
+    };
+    const found = visit(screen.toJSON() as HostNode, null);
+    if (!found) throw new Error("No tab list");
+    return found;
+  };
+  const bar = () => styleOf(barNode().bar);
+
+  it("floats as a rounded pill away from the screen sides and bottom", async () => {
+    await renderAppSignedIn(fetchMock);
+
+    const style = bar();
+    expect(style.position).toBe("absolute");
+    expect(style.borderRadius).toBe(PILL);
+    expect(Number(style.left)).toBeGreaterThan(0);
+    expect(Number(style.right)).toBeGreaterThan(0);
+    // The safe area is added in floating-tab-bar.test.tsx; route tests run with 0.
+    expect(Number(style.bottom)).toBeGreaterThan(0);
+    expect(style.backgroundColor).toBe(colors["glass-strong"]);
+    // On web the library's logical `start: 0` / `end: 0` win over left/right.
+    expect(style.start).toBe(style.left);
+    expect(style.end).toBe(style.right);
+    expect(style.borderColor).toBe(colors.hairline);
+    for (const slot of barNode().slots)
+      expect(Number(styleOf(slot).minHeight)).toBeGreaterThanOrEqual(48);
+  });
+
+  it("grows with the font scale and keeps the screens clear of it", async () => {
+    const fontScale = jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(2);
+    try {
+      await renderAppSignedIn(fetchMock);
+
+      const { height, bottom } = bar();
+      expect(Number(height)).toBeGreaterThan(64);
+      const scroll = hostNodes().find((node) => node.type === "RCTScrollView");
+      const content = StyleSheet.flatten(
+        scroll?.props.contentContainerStyle as StyleProp<ViewStyle>,
+      );
+      expect(Number(content?.paddingBottom)).toBeGreaterThanOrEqual(
+        Number(height) + Number(bottom),
+      );
+    } finally {
+      fontScale.mockRestore();
+    }
+  });
+
+  it("puts a primary-tint pill behind the selected tab only", async () => {
+    await renderAppSignedIn(fetchMock);
+
+    const pill = (name: string) => styleOf(tab(name));
+    expect(pill("Início")).toMatchObject({
+      backgroundColor: colors["primary-tint"],
+      borderRadius: PILL,
+    });
+    for (const name of ["Risco", "Avisos", "Sair"])
+      expect(pill(name).backgroundColor).not.toBe(colors["primary-tint"]);
+
+    await fireEvent.press(tab("Risco"));
+
+    expect(pill("Risco").backgroundColor).toBe(colors["primary-tint"]);
+    expect(pill("Início").backgroundColor).not.toBe(colors["primary-tint"]);
+  });
+
+  it("ends every scrolling screen with room for the floating bar", async () => {
+    await renderAppSignedIn(fetchMock);
+    await fireEvent.press(tab("Risco"));
+    await screen.findByText(/Clientes em risco/);
+
+    const { height, bottom } = bar();
+    const clearance = Number(height) + Number(bottom);
+    const scrollViews = hostNodes().filter(
+      (node) => node.type === "RCTScrollView",
+    );
+    expect(scrollViews.length).toBeGreaterThanOrEqual(2);
+    for (const scroll of scrollViews) {
+      const content = StyleSheet.flatten(
+        scroll.props.contentContainerStyle as StyleProp<ViewStyle>,
+      );
+      expect(Number(content?.paddingBottom)).toBeGreaterThanOrEqual(clearance);
+    }
   });
 });

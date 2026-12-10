@@ -251,7 +251,7 @@ components:
       borderColor: "{colors.primary}",
       rounded: "{rounded.pill}",
       padding: 12px 18px,
-      position: "bottom, above the tab bar and safe area",
+      position: "bottom, above the floating tab bar: bottom = useTabBarClearance()",
     }
   status-dot:
     {
@@ -349,18 +349,18 @@ The v1 palette, its contrast table and its semantic rules apply unchanged. The t
 
 **Glass without blur.** The app paints no animated background, so a translucent glass colour over the plain `canvas` already looks like the web's glass: `glass-top` over `canvas` composites to `#2A1354` and `glass-bottom` to `#190934`. Use the glass tokens directly on a `canvas` background; no blur library and no extra solid colour token are needed.
 
-| Token          | Value                            | Usage                                                                         |
-| -------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `glass-top`    | `#3A1C72` @ 58 %                 | Card surface over `canvas` (shows as `#2A1354`)                               |
-| `glass-bottom` | `#1D0B3B` @ 56 %                 | Tab bar over `canvas` (shows as `#190934`), the lower stop of a card gradient |
-| `glass-strong` | `#291256` @ 96 %                 | Dialogs, bottom sheets, toasts                                                |
-| `hairline`     | `#BDA4F5` @ 14 %                 | Dividers and non-interactive card borders. **Decorative only** (1.30:1).      |
-| white @ 6 %    | `border-white/[0.06]`            | 1 px top border that gives cards a lit edge (the web `inset-highlight`)       |
-| `primary-tint` | `#FFD800` @ 12 %                 | Active tab fill, pressed secondary button, selected row                       |
-| primary @ 30 % | `border-primary/30`              | Border of the single hero card, top line of an action bar, sheet border       |
-| `primary-ring` | `#FFD800` @ 14 %                 | Focus ring around a focused input                                             |
-| `violet-glow`  | `#925AFF`                        | Static radial art behind the header only. Never text.                         |
-| `role-*`       | lavender / yellow / green / rose | Avatar fill + role tag. Identity, not status: always next to the role name.   |
+| Token          | Value                            | Usage                                                                       |
+| -------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `glass-top`    | `#3A1C72` @ 58 %                 | Card surface over `canvas` (shows as `#2A1354`)                             |
+| `glass-bottom` | `#1D0B3B` @ 56 %                 | The lower stop of a card gradient                                           |
+| `glass-strong` | `#291256` @ 96 %                 | Dialogs, bottom sheets, toasts, the floating tab bar (MH-10)                |
+| `hairline`     | `#BDA4F5` @ 14 %                 | Dividers and non-interactive card borders. **Decorative only** (1.30:1).    |
+| white @ 6 %    | `border-white/[0.06]`            | 1 px top border that gives cards a lit edge (the web `inset-highlight`)     |
+| `primary-tint` | `#FFD800` @ 12 %                 | Active tab fill, pressed secondary button, selected row                     |
+| primary @ 30 % | `border-primary/30`              | Border of the single hero card, top line of an action bar, sheet border     |
+| `primary-ring` | `#FFD800` @ 14 %                 | Focus ring around a focused input                                           |
+| `violet-glow`  | `#925AFF`                        | Static radial art behind the header only. Never text.                       |
+| `role-*`       | lavender / yellow / green / rose | Avatar fill + role tag. Identity, not status: always next to the role name. |
 
 NativeWind opacity modifiers (`border-primary/30`) are acceptable when the alpha is not a named token, as for the two rows above. Prefer a named token whenever one exists, so web and mobile stay in sync.
 
@@ -417,7 +417,9 @@ NativeWind opacity modifiers (`border-primary/30`) are acceptable when the alpha
 - **Content:** a vertical stack of cards, 12 px gap. Metrics may sit in a 2-column grid (`flex-row flex-wrap`, 8 px gap) when the values fit. Long names wrap.
 - **Tab bar:**
   - three destinations, Início (`LayoutDashboard`), Risco (`TriangleAlert`) and Avisos (`Bell`, with the count in the label: "Avisos (4)"), plus Sair;
-  - 48 px minimum targets, bottom safe-area padding;
+  - a floating pill (MH-10): `glass-strong`, hairline border, `rounded-pill`, 64 px tall, 16 px from each side and 12 px above the bottom safe area, with the floating shadow; the selected tab sits on a `primary-tint` pill, icon above label;
+  - scrolling screens end with room for the bar (`useTabBarClearance`, `src/shared/floating-tab-bar.tsx`);
+  - 48 px minimum targets;
   - `accessibilityRole="tab"` and `accessibilityState={{ selected }}`.
 - **Touch targets:** at least 48 × 48 logical px for every tappable element, including chips that act as filters.
 
@@ -430,7 +432,7 @@ There is no blur, so depth comes from **solid layers + a lit edge + yellow light
 | 0 — Canvas     | `canvas` (+ optional static violet glow behind the header)                                             | Screen background                           |
 | 1 — Card       | `glass-top`, 1 px `hairline` border, 1 px white 6 % top border                                         | Metric cards, risk cards, notice cards      |
 | 1h — Hero card | `glass-top` + primary 30 % border; value in `primary` with `textShadowColor` primary @ 35 %, radius 24 | **One per screen**: the weekly revenue card |
-| 2 — Bar        | `glass-bottom` + hairline top border                                                                   | Tab bar                                     |
+| 2 — Bar        | `glass-strong` pill, hairline border, floating shadow, away from the screen edges                      | Tab bar (MH-10)                             |
 | 3 — Floating   | `glass-strong`, primary 30 % border, `overlay` backdrop                                                | Dialogs, bottom sheets, toasts              |
 
 **Shadows:** use few. On iOS, use `shadowColor` black @ 50 %, offset y 12, radius 24 for floating surfaces only. On Android, use `elevation` (black only). React Native 0.76+ accepts the `boxShadow` style on the New Architecture. If the team uses it for a soft yellow glow on the primary button, verify it on both platforms first and keep a plain fallback.
@@ -523,7 +525,7 @@ The v1 component contracts apply. These are the v2 changes, mapped to the existi
 | Credit / progress card  | `CreditLimitCard`        | 10 px track in `progress-track`, `primary` fill with the bar-grow entrance, real over-limit amount printed, percentage + limit label.                                                                                                                                                                                          |
 | Chip / status badge     | `workspace-controls.tsx` | Pill, `chip` (Inter 600, 12 px), semantic surface + text from the v1 mapping. Add `Aguardando financeiro` (warning) and `Cancelado` (neutral) when the data contract supplies them.                                                                                                                                            |
 | Banner / alert          | `Alert`                  | Radius `banner`, 1 px currentColor border, semantic surface. Offline: warning surface + "Sem conexão. Mostrando os últimos números, buscados em dd/MM/yyyy HH:mm." Denied: "O app é só para a gerência comercial."                                                                                                             |
-| Tabs / tab bar          | `Tabs`                   | `glass-bottom` bar, items 48 px, active = `primary-tint` fill + `primary` icon and label + icon lift. Inactive = `text-secondary`. Never colour alone: the selected state is also exposed to accessibility.                                                                                                                    |
+| Tabs / tab bar          | `Tabs`                   | floating `glass-strong` pill (MH-10), items 48 px, active = `primary-tint` pill + `primary` icon and label + icon lift. Inactive = `text-secondary`. Never colour alone: the selected state is also exposed to accessibility.                                                                                                  |
 | Dialog / sheet          | `Modal`                  | Radius `dialog-v2`, `glass-strong`, primary 30 % border, `overlay` backdrop, the sheet-in motion, initial focus on the title, Android back closes it.                                                                                                                                                                          |
 | Toast                   | `Toast`                  | Pill, `glass-strong`, solid `primary` border, above the tab bar and the safe area, announced. Errors that need action stay on screen as a banner.                                                                                                                                                                              |
 | Timeline                | `Timeline`               | Lavender 2 px line. The latest dot is `primary`, the others hollow lavender. Labels and timestamps carry the meaning.                                                                                                                                                                                                          |

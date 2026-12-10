@@ -9,6 +9,12 @@ import {
 import type { ColorValue } from "react-native";
 
 import { useSession } from "@/providers";
+import {
+  PillTabButton,
+  floatingTabBarStyles,
+  useTabBarBottom,
+  useTabBarHeight,
+} from "@/shared/floating-tab-bar";
 import { colors } from "@/styles/tokens";
 
 // Icons get only color and size: on web an SVG turns unknown props such as
@@ -19,23 +25,25 @@ const tabIcon = (Icon: LucideIcon) =>
   };
 
 // Signed-in navigation (MH-03). Sair is a tab that signs out instead of
-// opening a screen.
+// opening a screen. The bar floats as a pill (MH-10).
 export default function AppLayout() {
   const { signOut } = useSession();
+  const bottom = useTabBarBottom();
+  const height = useTabBarHeight();
 
   return (
     <Tabs
+      safeAreaInsets={{ bottom: 0 }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors["text-secondary"],
-        // Midnight Radiance 2: glass bar, 48 px targets, tinted active tab.
+        // Midnight Radiance 2: glass pill, 48 px targets, tinted active pill.
         tabBarActiveBackgroundColor: colors["primary-tint"],
-        tabBarItemStyle: { minHeight: 48 },
-        tabBarStyle: {
-          backgroundColor: colors["glass-bottom"],
-          borderTopColor: colors.hairline,
-        },
+        tabBarLabelPosition: "below-icon",
+        tabBarItemStyle: floatingTabBarStyles.item,
+        tabBarButton: PillTabButton,
+        tabBarStyle: [floatingTabBarStyles.bar, { bottom, height }],
       }}
     >
       <Tabs.Screen
