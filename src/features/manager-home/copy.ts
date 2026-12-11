@@ -47,8 +47,4 @@ export const HOME_COPY = {
     seller: (seller: string) => `Vendedor: ${seller}`,
     band: { HIGH: "Risco alto", MEDIUM: "Risco médio", LOW: "Risco baixo" },
   },
-  alerts: {
-    title: "Avisos",
-    empty: "Os avisos aparecerão aqui em breve.",
-  },
 } as const;

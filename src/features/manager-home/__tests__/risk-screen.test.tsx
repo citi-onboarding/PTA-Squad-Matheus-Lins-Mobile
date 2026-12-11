@@ -14,7 +14,7 @@ import { type HostNode, hostNodes } from "@test/tree";
 
 import { colors } from "@/styles/tokens";
 
-import { AlertsScreen, RiskScreen } from "..";
+import { RiskScreen } from "..";
 
 /**
  * manager-home MH-05 and MH-06 on Risco: the customers at high and medium
@@ -236,12 +236,9 @@ describe("refresh the list (MH-06)", () => {
 // On web the safe-area view sets an inline `padding`, which overrides any
 // padding class placed on it: the spacing must live on an inner element.
 describe("web spacing", () => {
-  it.each([
-    ["RiskScreen", RiskScreen],
-    ["AlertsScreen", AlertsScreen],
-  ])("%s keeps its spacing off the safe-area view", async (_, Screen) => {
+  it("keeps RiskScreen spacing off the safe-area view", async () => {
     serveApi(fetchMock);
-    await renderWithProviders(<Screen />);
+    await renderWithProviders(<RiskScreen />);
     await screen.findAllByText(/./);
 
     const nodes = hostNodes();

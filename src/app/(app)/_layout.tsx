@@ -1,32 +1,29 @@
 import { Tabs } from "expo-router";
-import {
-  Bell,
-  House,
-  type LucideIcon,
-  LogOut,
-  TriangleAlert,
-} from "lucide-react-native";
-import type { ColorValue } from "react-native";
+import { Bell, House, LogOut, TriangleAlert } from "lucide-react-native";
 
+import { AlertsProvider, useAlertsCount } from "@/features/manager-alerts";
 import { useSession } from "@/providers";
 import {
   PillTabButton,
+  tabIcon,
   floatingTabBarStyles,
   useTabBarBottom,
   useTabBarHeight,
 } from "@/shared/floating-tab-bar";
 import { colors } from "@/styles/tokens";
 
-// Icons get only color and size: on web an SVG turns unknown props such as
-// `focused` into invalid DOM attributes.
-const tabIcon = (Icon: LucideIcon) =>
-  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Icon color={color} size={size} />;
-  };
-
 // Signed-in navigation (MH-03). Sair is a tab that signs out instead of
 // opening a screen. The bar floats as a pill (MH-10).
 export default function AppLayout() {
+  return (
+    <AlertsProvider>
+      <AppTabs />
+    </AlertsProvider>
+  );
+}
+
+function AppTabs() {
+  const alertCount = useAlertsCount();
   const { signOut } = useSession();
   const bottom = useTabBarBottom();
   const height = useTabBarHeight();
@@ -56,7 +53,18 @@ export default function AppLayout() {
       />
       <Tabs.Screen
         name="alerts"
-        options={{ title: "Avisos", tabBarIcon: tabIcon(Bell) }}
+        options={{
+          title: "Avisos",
+          tabBarIcon: tabIcon(Bell),
+          tabBarBadge: alertCount || undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: colors.canvas,
+          },
+          tabBarAccessibilityLabel: alertCount
+            ? `Avisos (${alertCount})`
+            : "Avisos",
+        }}
       />
       <Tabs.Screen
         name="sign-out"

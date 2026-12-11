@@ -1,14 +1,29 @@
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { rise, titleIn, usePressScale } from "@/shared/motion";
+import { colors } from "@/styles/tokens";
 
 /**
  * Midnight Radiance 2 mobile building blocks (`DESIGN.md`, design D7): the
  * screen header, the glass cards, and the hero card. Entrances animate only
  * opacity and transform, once on mount, and follow reduced motion.
  */
+
+/**
+ * One divider below the screen header. An explicit style: on Android the
+ * `border-b border-hairline` classes framed the whole heading area.
+ */
+const styles = StyleSheet.create({
+  headerDivider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
+  },
+});
 
 /** Tabular figures for amounts and counts (MH-09). */
 export const TABULAR = { fontVariant: ["tabular-nums" as const] };
@@ -26,7 +41,7 @@ export function ScreenHeader({
   action?: ReactNode;
 }) {
   return (
-    <View className="gap-3 border-b border-hairline pb-4">
+    <View className="gap-3 pb-4" style={styles.headerDivider}>
       <Animated.View entering={titleIn} className="gap-1">
         {caption && (
           <Text className="font-sans text-caption text-text-secondary">

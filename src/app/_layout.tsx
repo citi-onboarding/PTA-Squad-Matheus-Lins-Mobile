@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 
+import { OfflineAlerts } from "@/features/manager-alerts";
 import { SessionGate } from "@/features/manager-auth";
 import { AppProviders, useSession } from "@/providers";
 
@@ -10,7 +11,9 @@ import "@/styles/global.css";
 export default function RootLayout() {
   return (
     <AppProviders>
-      <SessionGate>
+      <SessionGate
+        renderOffline={(fallback) => <OfflineAlerts>{fallback}</OfflineAlerts>}
+      >
         <RootStack />
       </SessionGate>
     </AppProviders>

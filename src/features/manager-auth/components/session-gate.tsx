@@ -10,8 +10,14 @@ import { Button, LoadingIndicator } from "@/shared/components";
  * loading state while the stored session is checked, and a no-connection
  * screen that keeps the session when the backend cannot be reached.
  */
-export function SessionGate({ children }: { children: ReactNode }) {
-  const { status, retry } = useSession();
+export function SessionGate({
+  children,
+  renderOffline,
+}: {
+  children: ReactNode;
+  renderOffline?: (fallback: ReactNode) => ReactNode;
+}) {
+  const { status, retry, canReadOfflineAlerts } = useSession();
 
   if (status === "checking") {
     return (
@@ -22,7 +28,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   }
 
   if (status === "offline") {
-    return (
+    const fallback = (
       <SafeAreaView className="flex-1 justify-center bg-canvas">
         {/* Spacing on an inner view: on web the safe-area padding wins. */}
         <View className="gap-4 px-4">
@@ -41,6 +47,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
         </View>
       </SafeAreaView>
     );
+    return canReadOfflineAlerts && renderOffline
+      ? renderOffline(fallback)
+      : fallback;
   }
 
   return <>{children}</>;

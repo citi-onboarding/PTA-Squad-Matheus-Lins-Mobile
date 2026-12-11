@@ -11,7 +11,11 @@ import {
 
 import { HttpError, configureAuth } from "@/services/http";
 import { type AuthUser, authApi } from "@/services/session";
-import { indicatorSnapshot, sessionToken } from "@/services/storage";
+import {
+  alertCache,
+  indicatorSnapshot,
+  sessionToken,
+} from "@/services/storage";
 
 /**
  * The manager's session as the whole app sees it (manager-auth MA-01,
@@ -26,6 +30,7 @@ export type SignInOutcome = "signedIn" | "refused";
 export type Session = {
   status: SessionStatus;
   user: AuthUser | null;
+  canReadOfflineAlerts?: boolean;
   /** Rejects with the `HttpError` when the backend refuses or is unreachable. */
   signIn: (email: string, password: string) => Promise<SignInOutcome>;
   signOut: () => Promise<void>;
@@ -40,7 +45,7 @@ export type Session = {
 
 const SessionContext = createContext<Session | null>(null);
 
-type State = { status: SessionStatus; user: AuthUser | null };
+type State = Pick<Session, "status" | "user" | "canReadOfflineAlerts">;
 
 const isManager = (user: AuthUser) => user.role === "MANAGER";
 
@@ -56,7 +61,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // The single end of a session: Sair and every 401 (MA-07, MH-08).
   const endLocally = useCallback(async () => {
     generation.current += 1;
-    await Promise.all([sessionToken.delete(), indicatorSnapshot.delete()]);
+    await Promise.all([
+      sessionToken.delete(),
+      indicatorSnapshot.delete(),
+      alertCache.delete().catch(() => undefined),
+    ]);
     setState({ status: "signedOut", user: null });
   }, []);
 
@@ -76,7 +85,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (error instanceof HttpError && error.status === 401) {
           await endLocally();
         } else {
-          setState({ status: "offline", user: null });
+          setState({
+            status: "offline",
+            user: null,
+            canReadOfflineAlerts:
+              error instanceof HttpError && error.status === 0,
+          });
         }
       }
     },
@@ -100,6 +114,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await authApi.logout(token).catch(() => undefined);
       return "refused" as const;
     }
+    await alertCache.delete().catch(() => undefined);
     await sessionToken.set(token);
     setState({ status: "signedIn", user });
     return "signedIn" as const;

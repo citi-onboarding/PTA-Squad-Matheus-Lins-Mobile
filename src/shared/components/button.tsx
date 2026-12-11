@@ -8,6 +8,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost";
 
 export type ButtonProps = {
   label: string;
+  accessibilityLabel?: string;
   onPress?: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
@@ -32,6 +33,7 @@ const label: Record<ButtonVariant, string> = {
 
 export function Button({
   label: text,
+  accessibilityLabel = text,
   onPress,
   variant = "primary",
   disabled = false,
@@ -46,7 +48,7 @@ export function Button({
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={text}
+        accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled: isInactive, busy: loading }}
         disabled={isInactive}
         onPress={isInactive ? undefined : onPress}

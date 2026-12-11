@@ -8,7 +8,7 @@ import type { ComponentType } from "react";
 import { SessionProvider } from "@/providers";
 import { sessionToken } from "@/services/storage";
 
-import { AlertsScreen, HomeScreen, RiskScreen } from "..";
+import { HomeScreen, RiskScreen } from "..";
 
 /**
  * manager-home MH-09: Midnight Radiance 2 never hides information behind
@@ -21,7 +21,6 @@ const fetchMock = mockFetch();
 const SCREENS: [string, ComponentType, string][] = [
   ["Início", HomeScreen, "R$ 12.345,67"],
   ["Risco", RiskScreen, "Cliente alto 1"],
-  ["Avisos", AlertsScreen, "Os avisos aparecerão aqui em breve."],
 ];
 
 async function textsOf(Screen: ComponentType, ready: string) {
