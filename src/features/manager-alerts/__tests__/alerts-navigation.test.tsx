@@ -12,6 +12,7 @@ import {
   ROUTE_TEST_TIMEOUT_MS,
   act,
   fireEvent,
+  getTab,
   renderApp,
   renderAppSignedIn,
   screen,
@@ -51,7 +52,7 @@ function serveAlerts() {
   });
 }
 
-const tab = () => screen.getByLabelText(/^Avisos/);
+const tab = () => getTab("Avisos");
 const handle = () =>
   screen.getByRole("button", { name: /^Marcar como tratado/ });
 const refresh = () => screen.getByRole("button", { name: "Atualizar" });
@@ -228,7 +229,8 @@ describe("F17 / US-017 manager alerts", () => {
     });
 
     await renderApp();
-    await fireEvent.press(await screen.findByLabelText(/^Avisos/));
+    await waitFor(() => expect(tab()).toBeOnTheScreen());
+    await fireEvent.press(tab());
     expect(await screen.findByText(/Sem conexão/)).toBeOnTheScreen();
     expect(screen.queryByText(CONTRACT.customerName)).toBeNull();
     expect(screen.queryByLabelText("Avisos (2)")).toBeNull();

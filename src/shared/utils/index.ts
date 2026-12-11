@@ -1,6 +1,7 @@
 export { truncate, initials } from "./strings";
 export {
   formatBRL,
+  formatDate,
   formatDateTime,
   formatSignedBRL,
   formatSignedPercent,

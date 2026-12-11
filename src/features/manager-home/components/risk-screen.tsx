@@ -10,6 +10,7 @@ import {
   ScreenHeader,
   StatusText,
 } from "@/shared/components";
+import { formatDate } from "@/shared/utils";
 import { colors } from "@/styles/tokens";
 
 import { HOME_COPY } from "../copy";
@@ -108,6 +109,9 @@ function CustomerItem({
         {risk.seller(customer.seller)}
       </Text>
       <Text className="font-sans text-text">{customer.mainReason}</Text>
+      <Text className="font-sans text-sm text-text-secondary">
+        {risk.calculatedAt(formatDate(customer.calculatedAt))}
+      </Text>
     </GlassCard>
   );
 }

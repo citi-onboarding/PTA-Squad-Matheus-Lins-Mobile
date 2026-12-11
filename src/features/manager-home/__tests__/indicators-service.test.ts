@@ -132,6 +132,7 @@ describe("at-risk customers (MH-05)", () => {
         seller: "Patrícia Lins",
         band: "HIGH",
         mainReason: "Sem compras há 90 dias",
+        calculatedAt: "2026-12-06T03:00:00.000Z",
       },
       {
         code: "C-300",
@@ -139,6 +140,7 @@ describe("at-risk customers (MH-05)", () => {
         seller: "V02",
         band: "MEDIUM",
         mainReason: "Queda de 40% no faturamento",
+        calculatedAt: "2026-12-06T03:00:00.000Z",
       },
     ]);
   });
