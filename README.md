@@ -40,6 +40,7 @@ pnpm start        # then press `a` for Android or `w` for web
 | `pnpm skills:sync`   | regenerates the Claude Code skills mirror                           |
 | `pnpm verify`        | typecheck, lint, test, tooling tests, OpenSpec, and skills together |
 | `pnpm build`         | `expo export` — bundles for Android, iOS, and web into `dist/`      |
+| `pnpm build:web`     | `expo export --platform web` — the static site only, into `dist/`   |
 | `pnpm run doctor`    | `expo-doctor` — checks the SDK dependency set                       |
 | `pnpm format`        | Prettier, writing in place                                          |
 | `pnpm format:check`  | Prettier, checking only                                             |
@@ -70,6 +71,27 @@ never sees it.
 
 Only `EXPO_PUBLIC_*` variables reach the bundle, and they are inlined into it at
 build time: they are **public by definition**. Never put a secret there.
+
+## Web deployment
+
+The published environment has no store release: managers open the web build
+in the phone browser. The [`Dockerfile`](Dockerfile) runs `pnpm build:web` and
+serves `dist/` with nginx on port 8080 ([`nginx.conf`](nginx.conf)), as the web
+portal does.
+
+`EXPO_PUBLIC_API_URL` is a **build argument**: the bundle carries the value it
+was built with, so changing it means a new build. The build fails without it.
+`EXPO_PUBLIC_ENV` defaults to `production`.
+
+```bash
+docker build --build-arg EXPO_PUBLIC_API_URL=https://<api-host> -t distrilux-mobile-web .
+docker run --rm -p 8080:8080 distrilux-mobile-web
+```
+
+The API must list the site's origin in its `CORS_ORIGINS`. On the web, the
+session token lives in the tab's `sessionStorage`
+([`session-token.web.ts`](src/services/storage/session-token.web.ts)), so
+closing the tab signs the manager out.
 
 ## AI-assisted workflow
 

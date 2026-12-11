@@ -1,0 +1,16 @@
+.git
+.expo
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+.husky
+.claude
+.agents
+openspec
+docs
+tests
+test
+**/__tests__
