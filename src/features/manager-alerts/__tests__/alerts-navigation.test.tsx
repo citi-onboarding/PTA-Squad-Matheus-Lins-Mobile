@@ -79,6 +79,15 @@ describe("F17 / US-017 manager alerts", () => {
     expect(screen.getByLabelText("Avisos (2)")).toBeSelected();
   });
 
+  it("shows the combined count on the Avisos tab before Avisos is opened (RN-08)", async () => {
+    serveAlerts();
+    await renderAppSignedIn(fetchMock);
+
+    expect(screen.getByLabelText(/^Início/)).toBeSelected();
+    expect(await screen.findByLabelText("Avisos (2)")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Início/)).toBeSelected();
+  });
+
   it("shows loading and then Nenhum aviso agora for two empty feeds", async () => {
     const contracts = deferred();
     serveApi(fetchMock, {

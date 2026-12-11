@@ -13,6 +13,11 @@ The manager SHALL see Contratos and Pedidos with a combined count in Avisos (RN-
 - **WHEN** the manager opens Avisos and both lists return items
 - **THEN** the two sections show their respective alert details and the accessible tab label includes their combined count.
 
+#### Scenario: The count is visible before Avisos is opened
+
+- **WHEN** the manager signs in, stays on Início, and both lists return items
+- **THEN** the accessible Avisos tab label includes their combined count without the manager opening Avisos.
+
 #### Scenario: The lists are loading or empty
 
 - **WHEN** the first request is still pending

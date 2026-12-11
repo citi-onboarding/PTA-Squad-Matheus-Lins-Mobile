@@ -24,6 +24,11 @@ const AlertsContext = createContext<AlertsState | null>(null);
 
 export function AlertsProvider({ children }: { children: ReactNode }) {
   const state = useAlerts();
+  const { refresh } = state;
+  // Load on sign-in so the Avisos tab shows its count before it is opened.
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
   return (
     <AlertsContext.Provider value={state}>{children}</AlertsContext.Provider>
   );
@@ -38,6 +43,7 @@ export function AlertsScreen() {
   const state = useContext(AlertsContext);
   if (!state) throw new Error("AlertsScreen requires AlertsProvider.");
   const { refresh } = state;
+  // Opening Avisos fetches again on purpose, so the lists are fresh on arrival.
   useEffect(() => {
     void refresh();
   }, [refresh]);
