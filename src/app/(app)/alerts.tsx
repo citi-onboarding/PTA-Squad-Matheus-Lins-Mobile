@@ -1,3 +1,3 @@
-import { AlertsScreen } from "@/features/manager-home";
+import { AlertsScreen } from "@/features/manager-alerts";
 
 export default AlertsScreen;

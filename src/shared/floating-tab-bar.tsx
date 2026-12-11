@@ -1,6 +1,13 @@
 import { PlatformPressable } from "expo-router/react-navigation";
+import type { LucideIcon } from "lucide-react-native";
 import type { ComponentProps } from "react";
-import { PixelRatio, Platform, StyleSheet, type ViewStyle } from "react-native";
+import {
+  type ColorValue,
+  PixelRatio,
+  Platform,
+  StyleSheet,
+  type ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import tokens, { colors, radius } from "@/styles/tokens";
@@ -33,6 +40,13 @@ export function useTabBarHeight(): number {
 export function useTabBarClearance(): number {
   return useTabBarBottom() + useTabBarHeight() + 16;
 }
+
+// Icons get only color and size: on web an SVG turns unknown props such as
+// `focused` into invalid DOM attributes.
+export const tabIcon = (Icon: LucideIcon) =>
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Icon color={color} size={size} />;
+  };
 
 /** The default tab button with a pill background behind the selected tab. */
 export function PillTabButton(props: ComponentProps<typeof PlatformPressable>) {

@@ -122,14 +122,18 @@ describe("tabs (MH-03)", () => {
     expect(backgrounds).not.toContain(DefaultTheme.colors.card);
   });
 
-  it("opens Avisos with its empty text", async () => {
+  it("opens Avisos and shows the empty state when both feeds are empty", async () => {
+    serveApi(fetchMock, {
+      "/contract-notices": jsonResponse({ items: [] }),
+      "/alerts/awaiting-finance": jsonResponse({ items: [] }),
+    });
     await renderAppSignedIn(fetchMock);
 
     await fireEvent.press(tab("Avisos"));
 
-    expect(
-      await screen.findByText("Os avisos aparecerão aqui em breve."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Nenhum aviso agora")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Contratos" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Pedidos" })).toBeOnTheScreen();
     expect(tab("Avisos")).toBeSelected();
   });
 });

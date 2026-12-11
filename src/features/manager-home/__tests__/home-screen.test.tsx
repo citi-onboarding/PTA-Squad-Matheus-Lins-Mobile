@@ -26,7 +26,7 @@ import { SessionProvider } from "@/providers";
 import { indicatorSnapshot, sessionToken } from "@/services/storage";
 import { colors } from "@/styles/tokens";
 
-import { AlertsScreen, HomeScreen } from "..";
+import { HomeScreen } from "..";
 
 /**
  * manager-home MH-01, MH-02, MH-06, MH-07, and MH-09 on the home view (US-016,
@@ -515,17 +515,6 @@ describe("at-risk card (MH-03)", () => {
 
     expect(
       screen.getByRole("button", { name: "Clientes em risco" }),
-    ).toBeOnTheScreen();
-  });
-});
-
-describe("Avisos (MH-03)", () => {
-  it("tells the manager that alerts come soon", async () => {
-    await renderWithProviders(<AlertsScreen />);
-
-    expect(screen.getByText("Avisos")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Os avisos aparecerão aqui em breve."),
     ).toBeOnTheScreen();
   });
 });
