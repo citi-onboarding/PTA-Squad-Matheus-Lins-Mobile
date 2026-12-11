@@ -25,5 +25,7 @@
 - [x] 6.1 Red: on Início after sign-in, the Avisos tab label shows the combined count.
 - [x] 6.2 Green: load the cached and then the fetched alerts when the signed-in manager tabs mount.
 - [x] 6.3 Refactor and rerun the alerts tests.
+- [x] 6.4 Spec the single bottom divider of the tab headers (Android framed the whole heading area).
+- [x] 6.5 Red, Green, and Refactor: an explicit `StyleSheet` divider below `ScreenHeader`, zero on the other sides.
 
 Web verification is documented in the [change summary](../../../docs/changes/f17-manager-alerts.md). Manual Android verification remains pending.

@@ -43,3 +43,14 @@ accessible name, whatever numbers it shows, and SHALL open Risco.
 
 - **WHEN** the signed-in manager selects Sair
 - **THEN** sign-in opens
+
+## ADDED Requirements
+
+### Requirement: Tab headers keep a single bottom divider
+
+The heading area of each signed-in tab SHALL be separated from its content by a single hairline divider below it, in the `hairline` color, and SHALL have no border on its top, left, or right side, on Android and web.
+
+#### Scenario: Header divider on Início, Risco, and Avisos
+
+- **WHEN** a signed-in tab shows its heading area
+- **THEN** a divider is drawn only below the heading area, and no border frames it on the other three sides.
