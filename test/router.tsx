@@ -33,6 +33,21 @@ export async function renderAppSignedIn(fetchMock: jest.Mock) {
 }
 
 /**
+ * The signed-in tab whose accessible name starts with `name`. Tabs report a
+ * selected state; the home cards that share a name with a tab ("Avisos") do
+ * not, so they never match.
+ */
+export function getTab(name: string) {
+  const tabs = screen
+    .getAllByLabelText(new RegExp(`^${name}`))
+    .filter((node) => node.props.accessibilityState?.selected !== undefined);
+  if (tabs.length !== 1) {
+    throw new Error(`Expected one "${name}" tab, found ${tabs.length}.`);
+  }
+  return tabs[0]!;
+}
+
+/**
  * Loading every route on the first render is slow on a cold Jest worker: about
  * 8 s alone, and past 20 s when the whole suite runs in parallel on a busy
  * machine. Later tests in the same file take well under a second.

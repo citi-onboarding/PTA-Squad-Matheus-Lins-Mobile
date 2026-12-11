@@ -17,6 +17,7 @@ import { secureStoreModule } from "@test/mocks/secure-store";
 import {
   ROUTE_TEST_TIMEOUT_MS,
   fireEvent,
+  getTab,
   renderAppSignedIn,
   screen,
 } from "@test/router";
@@ -47,7 +48,7 @@ beforeEach(() => serveApi(fetchMock));
 
 const TABS = ["Início", "Risco", "Avisos", "Sair"];
 
-const tab = (name: string) => screen.getByLabelText(new RegExp(`^${name}`));
+const tab = (name: string) => getTab(name);
 
 describe("tabs (MH-03)", () => {
   it("offers Início, Risco, Avisos, and Sair with Início selected", async () => {
@@ -76,9 +77,12 @@ describe("tabs (MH-03)", () => {
 
     const role = Platform.OS === "ios" ? "button" : "tab";
     for (const name of TABS) {
-      expect(
-        screen.getByRole(role, { name: new RegExp(`^${name}`) }),
-      ).toBeOnTheScreen();
+      const withRole = screen
+        .getAllByRole(role, { name: new RegExp(`^${name}`) })
+        .filter(
+          (node) => node.props.accessibilityState?.selected !== undefined,
+        );
+      expect(withRole).toEqual([tab(name)]);
     }
   });
 

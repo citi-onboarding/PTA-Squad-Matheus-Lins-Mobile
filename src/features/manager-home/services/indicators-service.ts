@@ -24,6 +24,8 @@ export type AtRiskCustomer = {
   seller: string;
   band: RiskBand;
   mainReason: string;
+  /** When the risk was calculated, as an ISO date-time (RN-20). */
+  calculatedAt: string;
 };
 
 type WeeklyRevenueResponse = {
@@ -39,6 +41,7 @@ type ChurnRisksResponse = {
     seller: { code: string; name: string | null };
     band: RiskBand;
     mainReason: string;
+    calculatedAt: string;
   }[];
 };
 
@@ -76,6 +79,7 @@ export const indicatorsService = {
       seller: item.seller.name ?? item.seller.code,
       band: item.band,
       mainReason: item.mainReason,
+      calculatedAt: item.calculatedAt,
     }));
   },
 };

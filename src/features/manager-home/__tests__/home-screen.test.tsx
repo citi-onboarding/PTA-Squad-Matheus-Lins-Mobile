@@ -18,7 +18,13 @@ import {
   weeklyRevenue,
 } from "@test/mocks/indicators";
 import { secureStoreItems, secureStoreModule } from "@test/mocks/secure-store";
-import { act, fireEvent, renderWithProviders, screen } from "@test/render";
+import {
+  act,
+  fireEvent,
+  renderWithProviders,
+  screen,
+  within,
+} from "@test/render";
 import { animatedScaleOf, classesOf, holdPress, hostNodes } from "@test/tree";
 import { StyleSheet } from "react-native";
 
@@ -40,7 +46,6 @@ const CARD_TITLES = [
   "Faturamento da semana",
   "Clientes em atraso",
   "Clientes em risco",
-  "Por vendedor",
   "Avisos",
 ];
 
@@ -82,12 +87,17 @@ function setNow(date: Date) {
 beforeEach(() => setNow(FETCH_TIME));
 afterEach(() => jest.useRealTimers());
 
-async function renderHome(answers: ApiAnswers = {}) {
+type AlertsSummary = { contracts: number; orders: number } | null;
+
+async function renderHome(
+  answers: ApiAnswers = {},
+  alerts: AlertsSummary = null,
+) {
   await sessionToken.set("token-1");
   serveApi(fetchMock, answers);
   const view = await renderWithProviders(
     <SessionProvider>
-      <HomeScreen />
+      <HomeScreen alerts={alerts} />
     </SessionProvider>,
   );
   await screen.findByText(/^Olá, /);
@@ -179,15 +189,16 @@ describe("weekly indicators (MH-02)", () => {
     ).toBeOnTheScreen();
   });
 
-  it("keeps the five cards in order, with Por vendedor and Avisos empty", async () => {
+  // Scenario "Four cards without Por vendedor".
+  it("keeps four cards in order, without Por vendedor or a placeholder", async () => {
     await renderHome();
     await screen.findByText("R$ 12.345,67");
 
     const rendered = screen
-      .getAllByText(new RegExp(`^(${CARD_TITLES.join("|")})$`))
+      .getAllByText(new RegExp(`^(${CARD_TITLES.join("|")}|Por vendedor)$`))
       .map((node) => node.props.children);
     expect(rendered).toEqual(CARD_TITLES);
-    expect(screen.getAllByText(EMPTY_TEXT)).toHaveLength(2);
+    expect(screen.queryByText(EMPTY_TEXT)).toBeNull();
   });
 
   it("shows no number while the first fetch is in progress", async () => {
@@ -217,6 +228,47 @@ describe("weekly indicators (MH-02)", () => {
       ) as { fontVariant?: string[] } | undefined;
       expect(style?.fontVariant).toContain("tabular-nums");
     }
+  });
+});
+
+describe("alerts card (MH-02)", () => {
+  const alertsCard = () => screen.getByHintText("Abre a lista de avisos");
+
+  // Scenario "Alerts on the home view".
+  it("shows the total and the split of contracts and orders", async () => {
+    await renderHome({}, { contracts: 2, orders: 1 });
+
+    expect(await screen.findByText("2 contratos · 1 pedido")).toBeOnTheScreen();
+    expect(within(alertsCard()).getByText("3")).toBeOnTheScreen();
+  });
+
+  // Scenario "One contract notice and no order".
+  it("uses the singular for one contract", async () => {
+    await renderHome({}, { contracts: 1, orders: 0 });
+
+    expect(await screen.findByText("1 contrato · 0 pedidos")).toBeOnTheScreen();
+    expect(within(alertsCard()).getByText("1")).toBeOnTheScreen();
+  });
+
+  // Scenario "No pending alert".
+  it("shows zero when nothing is pending", async () => {
+    await renderHome({}, { contracts: 0, orders: 0 });
+
+    expect(
+      await screen.findByText("0 contratos · 0 pedidos"),
+    ).toBeOnTheScreen();
+    expect(within(alertsCard()).getByText("0")).toBeOnTheScreen();
+  });
+
+  // Scenarios "Alerts not loaded yet" and "Alerts fail without stored alerts".
+  it("shows only the title while no alerts are known", async () => {
+    await renderHome({}, null);
+    await screen.findByText("R$ 12.345,67");
+
+    expect(within(alertsCard()).getByText("Avisos")).toBeOnTheScreen();
+    expect(within(alertsCard()).queryByText(/^\d+$/)).toBeNull();
+    expect(screen.queryByText(/contratos? ·/)).toBeNull();
+    expect(screen.queryByText(EMPTY_TEXT)).toBeNull();
   });
 });
 

@@ -33,6 +33,35 @@ async function renderRisk(answers: ApiAnswers = {}) {
 }
 
 describe("at-risk list (MH-05)", () => {
+  // Scenario "Calculation date of each risk" (RN-20).
+  it("shows when each risk was calculated, in the item of that customer", async () => {
+    await renderRisk({
+      [CHURN_RISKS_PATH]: jsonResponse({
+        items: [
+          churnRisk({ calculatedAt: "2026-12-06T15:00:00.000Z" }),
+          churnRisk({
+            customerCode: "C-300",
+            customerName: "Elétrica Olinda",
+            band: "MEDIUM",
+            calculatedAt: "2026-11-29T15:00:00.000Z",
+          }),
+        ],
+      }),
+    });
+
+    await screen.findByText("Construtora Boa Vista");
+    // Each date follows its own customer in reading order.
+    const texts = screen
+      .getAllByText(/^(Construtora Boa Vista|Elétrica Olinda|Calculado em .+)$/)
+      .map((node) => node.props.children as string);
+    expect(texts).toEqual([
+      "Construtora Boa Vista",
+      "Calculado em 06/12/2026",
+      "Elétrica Olinda",
+      "Calculado em 29/11/2026",
+    ]);
+  });
+
   it("shows the title and, for each customer, name, seller, band, and reason", async () => {
     await renderRisk({
       [CHURN_RISKS_PATH]: jsonResponse({

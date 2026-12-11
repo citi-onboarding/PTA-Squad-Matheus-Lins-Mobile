@@ -3,6 +3,10 @@
  * MH-05 to MH-07. Times come already formatted by `@/shared/utils`.
  */
 
+/** "1 contrato", "2 contratos": the singular only for exactly one. */
+const count = (value: number, one: string, many: string) =>
+  `${String(value)} ${value === 1 ? one : many}`;
+
 export const HOME_COPY = {
   period: "Esta semana",
   /** The header line (MH-06): greeting, fetch time, and connection state. */
@@ -18,10 +22,8 @@ export const HOME_COPY = {
     revenue: "Faturamento da semana",
     overdue: "Clientes em atraso",
     risk: "Clientes em risco",
-    bySeller: "Por vendedor",
     alerts: "Avisos",
   },
-  emptyCard: "Os dados aparecerão aqui em breve.",
   comparison: (amount: string, percent: string | null) =>
     percent === null
       ? `${amount} em relação à semana anterior (sem percentual: a semana anterior não teve faturamento)`
@@ -29,6 +31,9 @@ export const HOME_COPY = {
   riskSplit: (high: number, medium: number) =>
     `${String(high)} alto · ${String(medium)} médio`,
   openRisk: "Abre a lista de clientes em risco",
+  openAlerts: "Abre a lista de avisos",
+  alertsSplit: (contracts: number, orders: number) =>
+    `${count(contracts, "contrato", "contratos")} · ${count(orders, "pedido", "pedidos")}`,
   problem: {
     offline: (fetchedAt: string) =>
       `Sem conexão. Mostrando os últimos números, buscados em ${fetchedAt}.`,
@@ -45,6 +50,7 @@ export const HOME_COPY = {
     offline: "Sem conexão. A lista aparece quando a conexão voltar.",
     failed: "Não foi possível carregar os clientes em risco.",
     seller: (seller: string) => `Vendedor: ${seller}`,
+    calculatedAt: (date: string) => `Calculado em ${date}`,
     band: { HIGH: "Risco alto", MEDIUM: "Risco médio", LOW: "Risco baixo" },
   },
 } as const;

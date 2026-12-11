@@ -31,14 +31,38 @@ import type { FetchPhase, FetchProblem } from "../hooks/fetch-state";
 import { useWeeklyIndicators } from "../hooks/use-weekly-indicators";
 
 /**
- * The manager's home (US-016): the numbers of the week read from the portal
- * (MH-02), refresh (MH-06), and the last numbers without a connection
- * (MH-07). The screen only renders; `useWeeklyIndicators` fetches.
+ * Pending alerts by kind, from Avisos; null while none are known (MH-02). The
+ * route passes them in: this mirrors `AlertsSummary` of manager-alerts,
+ * because a feature never imports another (R2).
  */
-export function HomeScreen() {
+export type HomeAlerts = { contracts: number; orders: number } | null;
+
+/**
+ * The manager's home (US-016, US-017): the numbers of the week read from the
+ * portal and the pending alerts (MH-02), refresh (MH-06), and the last numbers
+ * without a connection (MH-07). The screen only renders; `useWeeklyIndicators`
+ * fetches, and the alerts arrive as a prop.
+ */
+export function HomeScreen({
+  alerts = null,
+  onRefreshAlerts,
+}: {
+  alerts?: HomeAlerts;
+  /** Fetches the alerts again with the numbers (MH-06). */
+  onRefreshAlerts?: () => Promise<void>;
+}) {
   const { user } = useSession();
   const firstName = user?.name.trim().split(/\s+/)[0] ?? "";
-  const { numbers, phase, problem, refresh } = useWeeklyIndicators();
+  const {
+    numbers,
+    phase,
+    problem,
+    refresh: refreshNumbers,
+  } = useWeeklyIndicators();
+  const refresh = () => {
+    void onRefreshAlerts?.();
+    return refreshNumbers();
+  };
 
   const clearance = useTabBarClearance();
 
@@ -83,7 +107,7 @@ export function HomeScreen() {
             onRetry={() => void refresh()}
           />
         )}
-        <Indicators numbers={numbers} />
+        <Indicators numbers={numbers} alerts={alerts} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -132,7 +156,13 @@ function ProblemBanner({
   );
 }
 
-function Indicators({ numbers }: { numbers: IndicatorSnapshot | null }) {
+function Indicators({
+  numbers,
+  alerts,
+}: {
+  numbers: IndicatorSnapshot | null;
+  alerts: HomeAlerts;
+}) {
   const { cards } = HOME_COPY;
   return (
     <>
@@ -182,14 +212,25 @@ function Indicators({ numbers }: { numbers: IndicatorSnapshot | null }) {
           </>
         )}
       </GlassCard>
-      {[cards.bySeller, cards.alerts].map((title, offset) => (
-        <GlassCard key={title} index={3 + offset}>
-          <CardTitle>{title}</CardTitle>
-          <Text className="font-sans text-text-secondary">
-            {HOME_COPY.emptyCard}
-          </Text>
-        </GlassCard>
-      ))}
+      <GlassCard
+        index={3}
+        label={cards.alerts}
+        hint={HOME_COPY.openAlerts}
+        onActivate={() => router.navigate("/alerts")}
+      >
+        <CardTitle>{cards.alerts}</CardTitle>
+        {alerts && (
+          <>
+            <KpiValue>{String(alerts.contracts + alerts.orders)}</KpiValue>
+            <Text
+              style={TABULAR}
+              className="font-sans text-sm text-text-secondary"
+            >
+              {HOME_COPY.alertsSplit(alerts.contracts, alerts.orders)}
+            </Text>
+          </>
+        )}
+      </GlassCard>
     </>
   );
 }

@@ -34,9 +34,26 @@ export function AlertsProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useAlertsCount() {
+/** Pending alerts by kind, or null while none are loaded or stored. */
+export type AlertsSummary = { contracts: number; orders: number } | null;
+
+export function useAlertsSummary(): AlertsSummary {
   const snapshot = useContext(AlertsContext)?.snapshot;
-  return snapshot ? snapshot.contracts.length + snapshot.orders.length : 0;
+  return snapshot
+    ? { contracts: snapshot.contracts.length, orders: snapshot.orders.length }
+    : null;
+}
+
+const noRefresh = () => Promise.resolve();
+
+/** Fetches the alerts again, as Avisos does; a no-op outside the provider. */
+export function useAlertsRefresh(): () => Promise<void> {
+  return useContext(AlertsContext)?.refresh ?? noRefresh;
+}
+
+export function useAlertsCount() {
+  const summary = useAlertsSummary();
+  return summary ? summary.contracts + summary.orders : 0;
 }
 
 export function AlertsScreen() {

@@ -39,6 +39,12 @@ export function formatTime(date: Date | string) {
   return `${pad2(value.getHours())}:${pad2(value.getMinutes())}`;
 }
 
+/** `dd/MM/yyyy` in the device's local time. */
+export function formatDate(date: Date | string) {
+  const value = new Date(date);
+  return `${pad2(value.getDate())}/${pad2(value.getMonth() + 1)}/${String(value.getFullYear())}`;
+}
+
 /** `dd/MM/yyyy HH:mm` in the device's local time. */
 export function formatDateTime(date: Date | string) {
   const value = new Date(date);
