@@ -18,7 +18,7 @@
 ## 5. Consolidation
 
 - [x] 5.1 Run formatting, verification, coverage, export, and strict OpenSpec validation.
-- [ ] 5.2 Verify on Android and web and document the actual evidence.
+- [x] 5.2 Verify on Android and web and document the actual evidence.
 
 ## 6. Review fix: count before opening Avisos (2026-12-11)
 
@@ -28,4 +28,4 @@
 - [x] 6.4 Spec the single bottom divider of the tab headers (Android framed the whole heading area).
 - [x] 6.5 Red, Green, and Refactor: an explicit `StyleSheet` divider below `ScreenHeader`, zero on the other sides.
 
-Web verification is documented in the [change summary](../../../docs/changes/f17-manager-alerts.md). Manual Android verification remains pending.
+Android and web verification are documented in the [change summary](../../../docs/changes/f17-manager-alerts.md).
