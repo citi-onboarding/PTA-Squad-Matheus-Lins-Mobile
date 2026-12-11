@@ -226,3 +226,60 @@ instead of pushing the band onto its own line.
 - **WHEN** the API answers the list with a server error
 - **THEN** "Não foi possível carregar os clientes em risco." and "Tentar
   novamente" are shown
+
+### Requirement: MH-06 Refresh from the portal
+
+The home view and Risco SHALL fetch their data again from the portal API when
+the manager pulls to refresh on Android and iOS, or uses the "Atualizar"
+action, offered on every platform. On the home view, the same refresh SHALL
+also fetch the pending alerts again, so the "Avisos" card shows the new ones
+(MH-02); when that fetch fails, the card SHALL keep the alerts it showed. While
+refreshing, "Buscando no servidor do portal…" SHALL be shown. The home view
+SHALL be titled "Esta semana" and, below the title, SHALL show the line "Olá,
+{first name} · Atualizado às HH:mm" with the local time of the last successful
+fetch. While the last fetch failed for lack of connection, the line SHALL end
+with " (sem conexão)". Before any numbers have been loaded, the line SHALL be
+"Olá, {first name}".
+
+#### Scenario: Refresh the home numbers
+
+- **WHEN** the home view shows numbers and the manager uses "Atualizar"
+- **THEN** the weekly revenue, the overdue customers, and the churn risks are
+  requested again and the new numbers are shown
+
+#### Scenario: Refresh the home alerts
+
+- **WHEN** the "Avisos" card shows "3" and "2 contratos · 1 pedido", the portal
+  now reports 1 contract notice and no order, and the manager uses "Atualizar"
+  on the home view
+- **THEN** the pending alerts are requested again and the card shows "1" and
+  "1 contrato · 0 pedidos"
+
+#### Scenario: Refresh the home alerts without a connection
+
+- **WHEN** the "Avisos" card shows "3" and the manager uses "Atualizar" on the
+  home view without a connection
+- **THEN** the card still shows "3" and "2 contratos · 1 pedido"
+
+#### Scenario: Refresh the list
+
+- **WHEN** Risco shows the list and the manager uses "Atualizar"
+- **THEN** the churn risks are requested again and the new list is shown
+
+#### Scenario: Fetch time
+
+- **WHEN** the manager Fernanda Lima's numbers are fetched at 14:32 local
+  time
+- **THEN** "Olá, Fernanda · Atualizado às 14:32" is shown below the title
+  "Esta semana", which screen readers read as the heading
+
+#### Scenario: Fetch time without a connection
+
+- **WHEN** the numbers stored at 14:32 are shown and the new fetch fails for
+  lack of connection
+- **THEN** "Olá, Fernanda · Atualizado às 14:32 (sem conexão)" is shown
+
+#### Scenario: Greeting before the first numbers
+
+- **WHEN** no numbers have been loaded yet
+- **THEN** "Olá, Fernanda" is shown, with no fetch time

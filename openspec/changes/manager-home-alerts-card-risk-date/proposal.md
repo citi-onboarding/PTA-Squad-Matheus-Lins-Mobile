@@ -17,10 +17,12 @@ test, before 12/12/2026.
   pedidos", from the same alerts the Avisos tab shows, and opens Avisos when
   tapped.
 - Each customer on Risco shows "Calculado em dd/mm/aaaa" (RN-20).
+- "Atualizar" (and pull to refresh) on Início also fetches the pending alerts
+  again, so the "Avisos" card is as fresh as the other numbers (US-016).
 
 Out of scope: any backend or API change; a per-seller breakdown in the app;
 changes to the Avisos tab, its badge, or "Marcar como tratado"; changes to the
-home numbers, their offline snapshot, or refresh; the calculation date on
+home numbers or their offline snapshot; the calculation date on
 Início; the web dev-only "Cannot manually set color scheme" overlay.
 
 ## Capabilities
@@ -33,8 +35,9 @@ None.
 
 - `manager-home`: MH-02 (the card list drops "Por vendedor"; "Avisos" shows
   the alerts), MH-03 (the "Avisos" card opens Avisos, exposed as a button),
-  and MH-05 (each item shows the calculation date). MH-02 and MH-05 are
-  defined in `f16-manager-indicators` and MH-03 in `f17-manager-alerts`, both
+  MH-05 (each item shows the calculation date), and MH-06 (refresh on Início
+  also fetches the alerts). MH-02, MH-05, and
+  MH-06 are defined in `f16-manager-indicators` and MH-03 in `f17-manager-alerts`, both
   not archived yet; this change must be archived after them.
 
 ## Impact
