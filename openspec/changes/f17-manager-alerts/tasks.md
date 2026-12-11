@@ -17,5 +17,7 @@
 
 ## 5. Consolidation
 
-- [ ] 5.1 Run formatting, verification, coverage, export, and strict OpenSpec validation.
+- [x] 5.1 Run formatting, verification, coverage, export, and strict OpenSpec validation.
 - [ ] 5.2 Verify on Android and web and document the actual evidence.
+
+Web verification is documented in the [change summary](../../../docs/changes/f17-manager-alerts.md). Manual Android verification remains pending.

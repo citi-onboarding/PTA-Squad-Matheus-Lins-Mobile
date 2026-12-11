@@ -30,6 +30,7 @@ to date as the change evolves.
 
 | Change ID                                                   | Title                                                                         | Status      | Related ADRs |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------- | ------------ |
+| [f17-manager-alerts](f17-manager-alerts.md)                 | F17 manager alerts                                                            | in-progress | —            |
 | [f16-floating-tab-bar](f16-floating-tab-bar.md)             | Floating tab bar for the manager app                                          | in-progress | —            |
 | [f16-manager-indicators](f16-manager-indicators.md)         | F16 weekly indicators, at-risk list, offline numbers, and Midnight Radiance 2 | in-progress | ADR-0002     |
 | [midnight-radiance-2-tokens](midnight-radiance-2-tokens.md) | Offer the Midnight Radiance 2 roles in the token source                       | in-progress | —            |
